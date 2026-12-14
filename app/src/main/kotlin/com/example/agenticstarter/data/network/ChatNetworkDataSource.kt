@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class NetworkChatMessage(val role: String, val text: String, val createdAtMillis: Long)
 
-/** The backend as the data layer sees it. Implementations throw on failure; the repository turns that into Outcome. */
+/** The backend as the data layer sees it. Implementations throw; the repository wraps calls in ErrorHandler. */
 interface ChatNetworkDataSource {
     suspend fun loadMessages(): List<NetworkChatMessage>
 

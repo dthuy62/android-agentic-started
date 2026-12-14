@@ -3,18 +3,24 @@ package com.example.agenticstarter.ui.settings
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.agenticstarter.core.common.error.DataSourceError
 import com.example.agenticstarter.domain.model.ThemeMode
 import com.example.agenticstarter.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 @Immutable
-data class SettingsUiState(val themeMode: ThemeMode = ThemeMode.System)
+data class SettingsUiState(
+    val themeMode: ThemeMode = ThemeMode.System,
+    /** A failed save, shown once; the screen calls [SettingsViewModel.onErrorShown] after showing it (ADR 8). */
+    val error: DataSourceError? = null,
+)
 
 /**
  * MVVM-lite: one UiState exposed as StateFlow, user actions are plain functions.
@@ -23,13 +29,18 @@ data class SettingsUiState(val themeMode: ThemeMode = ThemeMode.System)
  */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(private val repository: SettingsRepository) : ViewModel() {
+    private val error = MutableStateFlow<DataSourceError?>(null)
+
     val uiState: StateFlow<SettingsUiState> =
-        repository.themeMode
-            .map { SettingsUiState(themeMode = it) }
+        combine(repository.themeMode, error) { mode, error -> SettingsUiState(themeMode = mode, error = error) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
 
     fun onThemeModeSelected(mode: ThemeMode) {
-        viewModelScope.launch { repository.setThemeMode(mode) }
+        viewModelScope.launch { repository.setThemeMode(mode).onLeft { error.value = it } }
+    }
+
+    fun onErrorShown() {
+        error.value = null
     }
 
     private companion object {

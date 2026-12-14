@@ -1,13 +1,17 @@
 package com.example.agenticstarter.data.repository.impl
 
-import com.example.agenticstarter.core.common.AppError
-import com.example.agenticstarter.core.common.Outcome
+import arrow.core.left
+import arrow.core.right
+import com.example.agenticstarter.core.common.error.CoreError
+import com.example.agenticstarter.data.error.ErrorHandler
 import com.example.agenticstarter.data.local.dao.ChatMessageDao
 import com.example.agenticstarter.data.local.entity.ChatMessageEntity
 import com.example.agenticstarter.data.network.ChatNetworkDataSource
 import com.example.agenticstarter.data.network.NetworkChatMessage
 import com.example.agenticstarter.domain.model.ChatRole
+import com.example.agenticstarter.testing.FakeErrorReporter
 import java.io.IOException
+import java.net.ConnectException
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -26,7 +30,10 @@ class ChatRepositoryImplTest {
         override fun now() = Instant.fromEpochMilliseconds(NOW)
     }
 
-    private fun TestScope.repository() = ChatRepositoryImpl(dao, network, clock, appScope = backgroundScope)
+    private val reporter = FakeErrorReporter()
+
+    private fun TestScope.repository() =
+        ChatRepositoryImpl(dao, network, clock, ErrorHandler(reporter), appScope = backgroundScope)
 
     @Test
     fun `append stores locally with the clock time and pushes the snapshot`() = runTest {
@@ -35,20 +42,20 @@ class ChatRepositoryImplTest {
         repository.append(ChatRole.User, "hello")
         runCurrent()
 
-        assertEquals(listOf("hello"), repository.observeMessages().first().map { it.text })
+        assertEquals(listOf("hello"), repository.observeMessages().first().getOrNull()?.map { it.text })
         assertEquals(NOW, dao.getAll().single().createdAtMillis)
         assertEquals(listOf(NetworkChatMessage("User", "hello", NOW)), network.saved)
     }
 
     @Test
     fun `failed push keeps the local message`() = runTest {
-        network.fail = true
+        network.failure = ConnectException("offline")
         val repository = repository()
 
         val result = repository.append(ChatRole.User, "hello")
         runCurrent()
 
-        assertEquals(Outcome.Success(Unit), result)
+        assertEquals(Unit.right(), result)
         assertEquals(1, dao.count())
     }
 
@@ -81,10 +88,23 @@ class ChatRepositoryImplTest {
     }
 
     @Test
-    fun `refresh maps an IO failure to a network error`() = runTest {
-        network.fail = true
+    fun `refresh maps any IO failure of the network call to NetworkUnavailable without reporting it`() = runTest {
+        network.failure = IOException("unexpected end of stream")
 
-        assertEquals(Outcome.Failure(AppError.Network), repository().refresh())
+        val result = repository().refresh()
+
+        assertEquals(CoreError.NetworkUnavailable(network.failure).left(), result)
+        assertEquals(emptyList<Throwable>(), reporter.reported)
+    }
+
+    @Test
+    fun `a bug in the network call is Unexpected and reported`() = runTest {
+        network.failure = IllegalStateException("bug")
+
+        val result = repository().refresh()
+
+        assertEquals(CoreError.Unexpected(network.failure).left(), result)
+        assertEquals(listOf(network.failure), reporter.reported)
     }
 
     private class FakeChatMessageDao : ChatMessageDao {
@@ -111,15 +131,15 @@ class ChatRepositoryImplTest {
 
     private class FakeNetwork : ChatNetworkDataSource {
         var saved = emptyList<NetworkChatMessage>()
-        var fail = false
+        var failure: Exception? = null
 
         override suspend fun loadMessages(): List<NetworkChatMessage> {
-            if (fail) throw IOException("offline")
+            failure?.let { throw it }
             return saved
         }
 
         override suspend fun saveMessages(messages: List<NetworkChatMessage>) {
-            if (fail) throw IOException("offline")
+            failure?.let { throw it }
             saved = messages
         }
     }

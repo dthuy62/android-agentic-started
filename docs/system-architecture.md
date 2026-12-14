@@ -76,14 +76,16 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    X["Exception in data/<br/>(IO, Room, SDK)"] --> O["outcomeOf { } /<br/>toAppError()"]
-    O --> F["Outcome.Failure(AppError)"]
-    F --> VM["ViewModel keeps AppError<br/>in UI state"]
-    VM --> UI["Screen maps AppError<br/>to a string resource"]
+    X["Exception in data/<br/>(IO, HTTP, Room, SDK)"] --> H["ErrorHandler.runCatching /<br/>runCatchingStream"]
+    H --> M["feature mapper, then<br/>CoreErrorMapper"]
+    M --> L["Either.Left(DataSourceError)"]
+    M -. "Unexpected only" .-> R["ErrorReporter"]
+    L --> VM["ViewModel keeps the error<br/>in UI state"]
+    VM --> UI["ui/error: message()<br/>string resource"]
 ```
 
-Expected failures are values, not exceptions ([ADR 3](decisions/0003-return-outcome-for-expected-failures.md)).
-`CancellationException` is always rethrown.
+Expected failures are values, not exceptions, and `ErrorHandler` is the only code that catches
+([ADR 10](decisions/0010-typed-errors-with-datasourceerror-and-either.md)). Cancellation is always rethrown.
 
 ## Dependency injection and lifetimes
 

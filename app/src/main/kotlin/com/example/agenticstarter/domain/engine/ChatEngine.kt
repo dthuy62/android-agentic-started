@@ -1,12 +1,15 @@
 package com.example.agenticstarter.domain.engine
 
+import arrow.core.Either
+import com.example.agenticstarter.core.common.error.DataSourceError
 import com.example.agenticstarter.domain.model.ChatMessage
 import kotlinx.coroutines.flow.Flow
 
 /**
  * Port for whatever produces the assistant reply (remote API, Gemini, or an on-device model).
- * Emits text deltas (tokens). The use case accumulates them; the engine never touches storage or UI.
+ * Emits text deltas (tokens) as `Right`; a failure arrives as one `Left`, then the flow ends.
+ * The use case accumulates the tokens; the engine never touches storage or UI.
  */
 interface ChatEngine {
-    fun streamReply(history: List<ChatMessage>): Flow<String>
+    fun streamReply(history: List<ChatMessage>): Flow<Either<DataSourceError, String>>
 }

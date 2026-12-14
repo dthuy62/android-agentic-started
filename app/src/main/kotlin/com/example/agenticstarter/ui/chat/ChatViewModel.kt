@@ -1,7 +1,6 @@
 package com.example.agenticstarter.ui.chat
 
 import androidx.lifecycle.viewModelScope
-import com.example.agenticstarter.core.common.Outcome
 import com.example.agenticstarter.core.mvi.MviViewModel
 import com.example.agenticstarter.domain.repository.ChatRepository
 import com.example.agenticstarter.domain.usecase.ObserveMessagesUseCase
@@ -26,11 +25,15 @@ class ChatViewModel @Inject constructor(
 
     init {
         observeMessages()
-            .onEach { messages -> setState { copy(messages = messages.toImmutableList()) } }
+            .onEach { result ->
+                result.fold(
+                    ifLeft = { setState { copy(error = it) } },
+                    ifRight = { messages -> setState { copy(messages = messages.toImmutableList()) } },
+                )
+            }
             .launchIn(viewModelScope)
         viewModelScope.launch {
-            val result = repository.refresh()
-            if (result is Outcome.Failure) setState { copy(error = result.error) }
+            repository.refresh().onLeft { setState { copy(error = it) } }
         }
     }
 

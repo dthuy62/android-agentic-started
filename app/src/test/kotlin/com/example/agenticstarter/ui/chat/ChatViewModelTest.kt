@@ -1,12 +1,13 @@
 package com.example.agenticstarter.ui.chat
 
-import com.example.agenticstarter.core.common.AppError
+import com.example.agenticstarter.core.common.error.CoreError
 import com.example.agenticstarter.domain.usecase.ObserveMessagesUseCase
 import com.example.agenticstarter.domain.usecase.SendMessageUseCase
 import com.example.agenticstarter.testing.FakeChatEngine
 import com.example.agenticstarter.testing.FakeChatRepository
 import com.example.agenticstarter.testing.MainDispatcherRule
 import com.example.agenticstarter.testing.TestDispatchers
+import com.example.agenticstarter.testing.storageFull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -44,9 +45,9 @@ class ChatViewModelTest {
 
     @Test
     fun `failed restore on open shows a network error`() = runTest {
-        repository.refreshError = AppError.Network
+        repository.refreshError = CoreError.NetworkUnavailable()
 
-        assertEquals(AppError.Network, viewModel().state.value.error)
+        assertEquals(CoreError.NetworkUnavailable(), viewModel().state.value.error)
     }
 
     @Test
@@ -61,19 +62,19 @@ class ChatViewModelTest {
 
     @Test
     fun `storage failure is surfaced as error and streaming stops`() = runTest {
-        repository.failAppend = true
+        repository.appendError = storageFull
         val vm = viewModel()
 
         vm.onIntent(ChatIntent.InputChanged("hello"))
         vm.onIntent(ChatIntent.SendClicked)
 
-        assertTrue(vm.state.value.error is AppError.Storage)
+        assertEquals(storageFull, vm.state.value.error)
         assertNull(vm.state.value.streamingText)
     }
 
     @Test
     fun `dismissing the error clears it`() = runTest {
-        repository.failAppend = true
+        repository.appendError = storageFull
         val vm = viewModel()
         vm.onIntent(ChatIntent.InputChanged("hello"))
         vm.onIntent(ChatIntent.SendClicked)

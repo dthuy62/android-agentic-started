@@ -1,10 +1,10 @@
 package com.example.agenticstarter.data.repository.impl
 
-import com.example.agenticstarter.core.common.AppError
+import arrow.core.Either
 import com.example.agenticstarter.core.common.ApplicationScope
-import com.example.agenticstarter.core.common.Outcome
-import com.example.agenticstarter.core.common.map
-import com.example.agenticstarter.core.common.outcomeOf
+import com.example.agenticstarter.core.common.error.DataSourceError
+import com.example.agenticstarter.data.error.ErrorHandler
+import com.example.agenticstarter.data.error.NetworkErrorMapper
 import com.example.agenticstarter.data.local.dao.ChatMessageDao
 import com.example.agenticstarter.data.local.entity.ChatMessageEntity
 import com.example.agenticstarter.data.network.ChatNetworkDataSource
@@ -28,18 +28,18 @@ class ChatRepositoryImpl @Inject constructor(
     private val dao: ChatMessageDao,
     private val network: ChatNetworkDataSource,
     private val clock: Clock,
+    private val errors: ErrorHandler,
     @param:ApplicationScope private val appScope: CoroutineScope,
 ) : ChatRepository {
-    override fun observeMessages(): Flow<List<ChatMessage>> =
-        dao.observeAll().map { list -> list.map { it.toDomain() } }
+    override fun observeMessages(): Flow<Either<DataSourceError, List<ChatMessage>>> =
+        errors.runCatchingStream(dao.observeAll().map { list -> list.map { it.toDomain() } })
 
-    override suspend fun append(role: ChatRole, text: String): Outcome<Unit> =
-        outcomeOf(onError = { AppError.Storage(it) }) {
-            val now = clock.now().toEpochMilliseconds()
-            dao.insert(ChatMessageEntity(role = role.name, text = text, createdAtMillis = now))
-        }.map { pushToNetwork() }
+    override suspend fun append(role: ChatRole, text: String): Either<DataSourceError, Unit> = errors.runCatching {
+        val now = clock.now().toEpochMilliseconds()
+        dao.insert(ChatMessageEntity(role = role.name, text = text, createdAtMillis = now))
+    }.map { pushToNetwork() }
 
-    override suspend fun refresh(): Outcome<Unit> = outcomeOf {
+    override suspend fun refresh(): Either<DataSourceError, Unit> = errors.runCatching(NetworkErrorMapper) {
         if (dao.count() == 0) dao.insertAll(network.loadMessages().mapNotNull { it.toEntityOrNull() })
     }
 
@@ -47,8 +47,8 @@ class ChatRepositoryImpl @Inject constructor(
     // which sends the whole snapshot again; the local copy is never at risk.
     private fun pushToNetwork() {
         appScope.launch {
-            val result = outcomeOf { network.saveMessages(dao.getAll().map { it.toNetwork() }) }
-            if (result is Outcome.Failure) Timber.w("Chat sync failed: %s", result.error)
+            errors.runCatching(NetworkErrorMapper) { network.saveMessages(dao.getAll().map { it.toNetwork() }) }
+                .onLeft { Timber.w("Chat sync failed: %s", it.code) }
         }
     }
 }

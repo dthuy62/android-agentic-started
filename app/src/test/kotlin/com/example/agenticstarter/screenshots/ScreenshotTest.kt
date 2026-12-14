@@ -1,7 +1,7 @@
 package com.example.agenticstarter.screenshots
 
 import androidx.compose.runtime.Composable
-import com.example.agenticstarter.core.common.AppError
+import com.example.agenticstarter.core.common.error.CoreError
 import com.example.agenticstarter.domain.model.ChatMessage
 import com.example.agenticstarter.domain.model.ChatRole
 import com.example.agenticstarter.domain.model.ThemeMode
@@ -50,8 +50,13 @@ class ScreenshotTest {
 
     @Test
     fun chat_streaming_with_error() = snap("chat_streaming_with_error") {
-        ChatContent(conversation.copy(streamingText = "You said", error = AppError.Network), onIntent = {
+        ChatContent(conversation.copy(streamingText = "You said", error = CoreError.NetworkUnavailable()), onIntent = {
         }, onOpenSettings = {})
+    }
+
+    @Test
+    fun chat_unexpected_error_shows_code() = snap("chat_unexpected_error") {
+        ChatContent(ChatState(error = CoreError.Unexpected()), onIntent = {}, onOpenSettings = {})
     }
 
     @Test
@@ -62,7 +67,7 @@ class ScreenshotTest {
 
     @Test
     fun settings() = snap("settings") {
-        SettingsContent(SettingsUiState(ThemeMode.Dark), onThemeModeSelected = {}, onBack = {})
+        SettingsContent(SettingsUiState(ThemeMode.Dark), onThemeModeSelected = {}, onErrorShown = {}, onBack = {})
     }
 
     private fun snap(name: String, dark: Boolean = false, content: @Composable () -> Unit) =

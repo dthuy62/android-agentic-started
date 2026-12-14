@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.example.agenticstarter.R
-import com.example.agenticstarter.core.common.AppError
+import com.example.agenticstarter.core.common.error.CoreError
 import com.example.agenticstarter.ui.theme.AppTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -61,9 +61,9 @@ class ChatContentTest {
 
     @Test
     fun `network error shows its message and can be dismissed`() {
-        show(ChatState(error = AppError.Network))
+        show(ChatState(error = CoreError.NetworkUnavailable()))
 
-        composeRule.onNodeWithText(string(R.string.chat_error_network)).assertExists()
+        composeRule.onNodeWithText(string(R.string.error_network_unavailable)).assertExists()
         composeRule.onNodeWithText(string(R.string.chat_dismiss)).performClick()
 
         assertEquals(listOf(ChatIntent.ErrorDismissed), intents)

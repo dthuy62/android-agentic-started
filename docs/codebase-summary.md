@@ -7,7 +7,7 @@ done with `mobile-app-config`.
 
 | Package                               | Holds                                                 | Never holds                            |
 |---------------------------------------|-------------------------------------------------------|----------------------------------------|
-| `core/common`                         | `AppError`, `Outcome`, `DispatcherProvider`, `@ApplicationScope` | Android imports                        |
+| `core/common`                         | `DispatcherProvider`, `@ApplicationScope`; `error/`: `DataSourceError`, `CoreError`, `ErrorMapper` | Android imports                        |
 | `core/mvi`                            | `MviViewModel`, `UiState`, `UiIntent`                    | feature logic                          |
 | `domain/model`                        | plain data classes and enums                          | annotations from Room or serialization |
 | `domain/repository`, `domain/engine`  | interfaces (ports)                                    | implementations                        |

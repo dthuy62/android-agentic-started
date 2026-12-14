@@ -24,6 +24,9 @@
 - [ ] Tests for `DataStoreSettingsRepository`
 - [x] Compose UI tests and Roborazzi screenshot tests on the JVM; `androidTest` with `HiltTestRunner`
 - [x] Content width capped on large screens (`ui/theme/ContentWidth.kt`)
+- [x] Typed errors: `DataSourceError` + Arrow `Either`, one `ErrorHandler`, mapper chain, error texts in `ui/error` (ADR 10)
+- [ ] Crashlytics `ErrorReporter`, and `SessionExpired` via an OkHttp interceptor once the app has auth
+- [ ] `NetworkMonitor` for an offline banner
 - [ ] More Konsist rules: `domain/` must not import `ui/` or `data/`, `data/` must not import `ui/`, naming and location
       of ViewModels and use cases
 - [ ] `androidTest` with `room3-testing` to test migrations, when the first migration appears

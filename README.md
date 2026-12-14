@@ -19,7 +19,7 @@ ktlint (`./gradlew ktlintFormat` fixes it).
 
 ```
 app/src/main/kotlin/<your/package>
-├── core/        common (AppError, Outcome, DispatcherProvider), mvi (MviViewModel)
+├── core/        common (DispatcherProvider, error/DataSourceError), mvi (MviViewModel)
 ├── domain/      model, repository (interfaces), engine (ports), usecase
 ├── data/        local (Room), preferences (DataStore), engine, repository/impl
 ├── di/          Hilt modules

@@ -36,8 +36,8 @@ Features never import each other; if one must open the other, `NavGraph.kt` pass
 
 ## Swap the AI engine
 
-1. Implement `ChatEngine` in `data/engine` (for example `GeminiChatEngine`). It returns a `Flow<String>` of tokens and
-   converts SDK exceptions to `AppError`.
+1. Implement `ChatEngine` in `data/engine` (for example `GeminiChatEngine`). It wraps its token `Flow<String>` with
+   `ErrorHandler.runCatchingStream` (a feature mapper for SDK-specific errors if needed), like `EchoChatEngine`.
 2. Change the one `@Binds` for `ChatEngine` in `di/RepositoryModule.kt`.
 3. Keep prompt templates, safety settings and model names in `data/`.
 4. Add a fake or a test for the new engine; `SendMessageUseCase` tests keep using a fake engine.

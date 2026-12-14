@@ -125,6 +125,7 @@ dependencies {
     implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.okhttp.logging.interceptor)
 
+    implementation(libs.arrow.core)
     implementation(libs.timber)
 
     testImplementation(libs.junit)

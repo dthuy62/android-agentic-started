@@ -36,8 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.agenticstarter.R
-import com.example.agenticstarter.core.common.AppError
+import com.example.agenticstarter.core.common.error.DataSourceError
 import com.example.agenticstarter.domain.model.ChatRole
+import com.example.agenticstarter.ui.error.message
 import com.example.agenticstarter.ui.theme.Spacing
 import com.example.agenticstarter.ui.theme.adaptiveContentWidth
 
@@ -121,10 +122,8 @@ private fun MessageBubble(role: ChatRole, text: String) {
 }
 
 @Composable
-private fun ErrorBar(error: AppError, onDismiss: () -> Unit) {
-    val message = stringResource(
-        if (error is AppError.Network) R.string.chat_error_network else R.string.chat_error_generic,
-    )
+private fun ErrorBar(error: DataSourceError, onDismiss: () -> Unit) {
+    val message = error.message()
     Row(
         Modifier.fillMaxWidth().padding(horizontal = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
