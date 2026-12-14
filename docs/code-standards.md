@@ -36,8 +36,9 @@ Logic or a repository used by several features goes in `domain/`, never inside o
 ## Testing
 
 - ViewModels and use cases: plain JVM tests with fakes of domain interfaces and `MainDispatcherRule`; no mocking
-  library. Put a new fake next to the existing ones (`ui/chat/Fakes.kt`).
-- Assert on `state.value` and collected effects, not on internal calls. One behaviour per test, named after the
+  library. Fakes of domain ports and `MainDispatcherRule` live in the shared `testing/` test package;
+  add a new fake there.
+- Assert on `state.value`, not on internal calls. One behaviour per test, named after the
   behaviour. Cover the failure path with a fake that returns `Outcome.Failure`.
 - Add Compose tests against `XContent` only when a screen has non-trivial rendering.
 

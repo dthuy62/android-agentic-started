@@ -27,11 +27,11 @@ Both share one idea: **unidirectional data flow with a single immutable state**.
 |-----------------|---------------------------------------|---------------------------------------------------------------------------------------------------|
 | State           | one `UiState` in a `StateFlow`        | one `State` in a `StateFlow`                                                                      |
 | Input           | public functions on the ViewModel     | one `onIntent(Intent)` entry point                                                                |
-| One-shot events | avoid; model as state if possible     | `Effect` channel + `CollectEffects`                                                               |
-| Pick it when    | simple screens, settings, small forms | interdependent state, streaming or async work, navigation/snackbar events, you want inputs logged |
+| Events          | in state, or handled in the UI        | in state, or handled in the UI ([ADR 8](decisions/0008-model-ui-events-as-state.md))             |
+| Pick it when    | simple screens, settings, small forms | interdependent state, streaming or async work, you want inputs logged                            |
 | Example         | `ui/settings`                         | `ui/chat`                                                                                         |
 
-Start with MVVM-lite. Move a screen to MVI when you would add a third boolean flag, a `SharedFlow` for events, or you
+Start with MVVM-lite. Move a screen to MVI when you would add a third boolean flag, a second event field in state, or you
 hit ordering bugs between async calls. Never mix both in one screen. Why this split and not MVC, MVP or many flows per
 screen: [ADR 2](decisions/0002-default-to-mvvm-lite-and-use-mvi-when-needed.md).
 
@@ -40,13 +40,11 @@ flowchart LR
     V["View<br/>XScreen / XContent"] -- "onIntent(intent)" --> VM["MviViewModel"]
     VM -- "setState { copy(...) }" --> S["StateFlow&lt;State&gt;"]
     S --> V
-    VM -- "sendEffect(effect)" --> E["Effect channel<br/>one-shot"]
-    E --> V
 ```
 
 ## Sending a chat message
 
-The chat feature is the reference for streaming, persistence and one-shot effects.
+The chat feature is the reference for streaming and persistence.
 
 ```mermaid
 sequenceDiagram
@@ -69,7 +67,7 @@ sequenceDiagram
     end
     C->>R: append(Assistant, reply)
     C-->>V: Done
-    Note over R,V: Room Flow emits the stored messages,<br/>ViewModel updates state and sends ScrollToBottom
+    Note over R,V: Room Flow emits the stored messages,<br/>ViewModel updates state; the screen scrolls
 ```
 
 ## Errors

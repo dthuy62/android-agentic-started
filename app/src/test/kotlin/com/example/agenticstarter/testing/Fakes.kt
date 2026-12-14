@@ -1,26 +1,20 @@
-package com.example.agenticstarter.ui.chat
+package com.example.agenticstarter.testing
 
 import com.example.agenticstarter.core.common.AppError
-import com.example.agenticstarter.core.common.DispatcherProvider
 import com.example.agenticstarter.core.common.Outcome
 import com.example.agenticstarter.domain.engine.ChatEngine
 import com.example.agenticstarter.domain.model.ChatMessage
 import com.example.agenticstarter.domain.model.ChatRole
+import com.example.agenticstarter.domain.model.ThemeMode
 import com.example.agenticstarter.domain.repository.ChatRepository
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.example.agenticstarter.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.TestDispatcher
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import org.junit.rules.TestWatcher
-import org.junit.runner.Description
 
-/** Fakes beat mocks here: they are real implementations of the domain ports, so tests read like usage. */
+// Fakes of domain ports, shared by every feature's tests.
+// They beat mocks: real implementations, so tests read like usage.
+
 class FakeChatRepository : ChatRepository {
     private val messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     var failAppend = false
@@ -38,15 +32,11 @@ class FakeChatEngine(private val tokens: List<String>) : ChatEngine {
     override fun streamReply(history: List<ChatMessage>): Flow<String> = flowOf(*tokens.toTypedArray())
 }
 
-class TestDispatchers(dispatcher: CoroutineDispatcher) : DispatcherProvider {
-    override val main = dispatcher
-    override val default = dispatcher
-    override val io = dispatcher
-}
+class FakeSettingsRepository : SettingsRepository {
+    private val mode = MutableStateFlow(ThemeMode.System)
+    override val themeMode: Flow<ThemeMode> = mode
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class MainDispatcherRule(val dispatcher: TestDispatcher = UnconfinedTestDispatcher()) : TestWatcher() {
-    override fun starting(description: Description) = Dispatchers.setMain(dispatcher)
-
-    override fun finished(description: Description) = Dispatchers.resetMain()
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        this.mode.value = mode
+    }
 }

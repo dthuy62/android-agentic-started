@@ -10,16 +10,19 @@ import com.example.agenticstarter.domain.model.ChatMessage
 import com.example.agenticstarter.domain.model.ChatRole
 import com.example.agenticstarter.domain.repository.ChatRepository
 import javax.inject.Inject
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class ChatRepositoryImpl @Inject constructor(private val dao: ChatMessageDao) : ChatRepository {
+class ChatRepositoryImpl @Inject constructor(private val dao: ChatMessageDao, private val clock: Clock) :
+    ChatRepository {
     override fun observeMessages(): Flow<List<ChatMessage>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
 
     override suspend fun append(role: ChatRole, text: String): Outcome<Unit> =
         outcomeOf(onError = { AppError.Storage(it) }) {
-            dao.insert(ChatMessageEntity(role = role.name, text = text, createdAtMillis = System.currentTimeMillis()))
+            val now = clock.now().toEpochMilliseconds()
+            dao.insert(ChatMessageEntity(role = role.name, text = text, createdAtMillis = now))
         }.map { }
 }
 

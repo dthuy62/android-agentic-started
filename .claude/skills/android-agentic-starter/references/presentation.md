@@ -6,8 +6,9 @@
   (`Loading` / `Content` / `Error`). Never parallel booleans such as `isLoading` + `hasError`.
 - Lists in state are `ImmutableList` (`persistentListOf()`, `toImmutableList()`).
 - Collect with `collectAsStateWithLifecycle()`.
-- One-shot events (snackbar, navigation) are MVI effects collected with `CollectEffects`, never a state flag that
-  the UI resets.
+- Events (ADR 8): a click that only navigates calls the screen's callback directly; UI behaviour that follows state
+  (scroll, focus) is a `LaunchedEffect(key)` in the screen; a message the ViewModel raises (snackbar) is a nullable
+  field in state plus a `messageShown()` call that clears it. No effect channel or `SharedFlow`.
 - ViewModels expose `AppError`; the screen maps it to a string resource. ViewModels never hold `Throwable` or SDK
   types.
 - Screens take navigation callbacks (`onOpenSettings`, `onBack`); `navigation/NavGraph.kt` wires them.

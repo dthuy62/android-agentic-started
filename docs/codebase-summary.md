@@ -8,7 +8,7 @@ done with `mobile-app-config`.
 | Package                               | Holds                                                 | Never holds                            |
 |---------------------------------------|-------------------------------------------------------|----------------------------------------|
 | `core/common`                         | `AppError`, `Outcome`, `DispatcherProvider`           | Android imports                        |
-| `core/mvi`                            | `MviViewModel`, `CollectEffects`                      | feature logic                          |
+| `core/mvi`                            | `MviViewModel`, `UiState`, `UiIntent`                    | feature logic                          |
 | `domain/model`                        | plain data classes and enums                          | annotations from Room or serialization |
 | `domain/repository`, `domain/engine`  | interfaces (ports)                                    | implementations                        |
 | `domain/usecase`                      | logic that is real or reused                          | pass-through wrappers                  |
@@ -26,7 +26,7 @@ Root files: `MainApplication` (Hilt entry), `MainActivity` (applies the theme, h
 
 | Feature       | Pattern              | Structure level                                       | Notes                                       |
 |---------------|----------------------|-------------------------------------------------------|---------------------------------------------|
-| `ui/chat`     | MVI (`MviViewModel`) | 1: use cases, Room entity split from the domain model | streaming reply, persistence, scroll effect |
+| `ui/chat`     | MVI (`MviViewModel`) | 1: use cases, Room entity split from the domain model | streaming reply, persistence, scroll on new message |
 | `ui/settings` | MVVM-lite            | 0: ViewModel talks to the repository directly         | theme mode in DataStore                     |
 
 ## Lifetimes

@@ -4,12 +4,13 @@ How-to guides for the recurring jobs. Rules and reasons are in [code standards](
 
 ## Chat (MVI reference)
 
-`ui/chat` shows the full path: `ChatScreen` -> `ChatViewModel` (`MviViewModel<ChatState, ChatIntent, ChatEffect>`) ->
+`ui/chat` shows the full path: `ChatScreen` -> `ChatViewModel` (`MviViewModel<ChatState, ChatIntent>`) ->
 `ObserveMessagesUseCase` / `SendMessageUseCase` -> `ChatRepository` and `ChatEngine` -> Room and `EchoChatEngine`.
-The contract (`ChatContract.kt`) holds the state, intents and effects. The sequence is in
+The contract (`ChatContract.kt`) holds the state and intents; scrolling and navigation stay in the screen
+([ADR 8](decisions/0008-model-ui-events-as-state.md)). The sequence is in
 [system architecture](system-architecture.md#sending-a-chat-message).
 
-Use it as the model when a screen has streaming or async work, interdependent state or one-shot effects.
+Use it as the model when a screen has streaming or async work, or interdependent state.
 
 ## Settings (MVVM-lite, level 0)
 

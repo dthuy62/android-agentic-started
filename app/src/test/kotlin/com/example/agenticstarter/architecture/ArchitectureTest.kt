@@ -41,6 +41,11 @@ class ArchitectureTest {
         }
     }
 
+    @Test
+    fun `app code should read time from an injected Clock`() {
+        Konsist.scopeFromProduction().files.assertFalse { file -> "System.currentTimeMillis()" in file.text }
+    }
+
     private fun filesIn(subPackage: String): List<KoFileDeclaration> {
         val files = Konsist.scopeFromPackage("$root.$subPackage..").files
         assertTrue("No files found in $root.$subPackage; did the package move?", files.isNotEmpty())

@@ -3,9 +3,11 @@ package com.example.agenticstarter.ui.chat
 import com.example.agenticstarter.core.common.AppError
 import com.example.agenticstarter.domain.usecase.ObserveMessagesUseCase
 import com.example.agenticstarter.domain.usecase.SendMessageUseCase
+import com.example.agenticstarter.testing.FakeChatEngine
+import com.example.agenticstarter.testing.FakeChatRepository
+import com.example.agenticstarter.testing.MainDispatcherRule
+import com.example.agenticstarter.testing.TestDispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -71,16 +73,5 @@ class ChatViewModelTest {
         vm.onIntent(ChatIntent.ErrorDismissed)
 
         assertNull(vm.state.value.error)
-    }
-
-    @Test
-    fun `settings click emits a one-shot navigation effect`() = runTest {
-        val vm = viewModel()
-        val effects = mutableListOf<ChatEffect>()
-        backgroundScope.launch(mainRule.dispatcher) { vm.effects.toList(effects) }
-
-        vm.onIntent(ChatIntent.SettingsClicked)
-
-        assertTrue(ChatEffect.NavigateToSettings in effects)
     }
 }

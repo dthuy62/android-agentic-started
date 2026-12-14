@@ -1,44 +1,22 @@
 package com.example.agenticstarter.ui.settings
 
 import com.example.agenticstarter.domain.model.ThemeMode
-import com.example.agenticstarter.domain.repository.SettingsRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.agenticstarter.testing.FakeSettingsRepository
+import com.example.agenticstarter.testing.MainDispatcherRule
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
-    private val dispatcher = UnconfinedTestDispatcher()
-
-    private class FakeSettingsRepository : SettingsRepository {
-        private val mode = MutableStateFlow(ThemeMode.System)
-        override val themeMode: Flow<ThemeMode> = mode
-
-        override suspend fun setThemeMode(mode: ThemeMode) {
-            this.mode.value = mode
-        }
-    }
-
-    @Before
-    fun setUp() = Dispatchers.setMain(dispatcher)
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    @get:Rule
+    val mainRule = MainDispatcherRule()
 
     @Test
     fun `selecting a theme updates ui state`() = runTest {
         val vm = SettingsViewModel(FakeSettingsRepository())
-        backgroundScope.launch(dispatcher) { vm.uiState.collect {} }
+        backgroundScope.launch(mainRule.dispatcher) { vm.uiState.collect {} }
 
         vm.onThemeModeSelected(ThemeMode.Dark)
 

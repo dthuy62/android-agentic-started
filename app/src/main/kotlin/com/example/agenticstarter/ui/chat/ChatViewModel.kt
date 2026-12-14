@@ -17,15 +17,13 @@ import kotlinx.coroutines.launch
 class ChatViewModel @Inject constructor(
     observeMessages: ObserveMessagesUseCase,
     private val sendMessage: SendMessageUseCase,
-) : MviViewModel<ChatState, ChatIntent, ChatEffect>(ChatState()) {
+) : MviViewModel<ChatState, ChatIntent>(ChatState()) {
     private var sendJob: Job? = null
 
     init {
         observeMessages()
-            .onEach { messages ->
-                setState { copy(messages = messages.toImmutableList()) }
-                sendEffect(ChatEffect.ScrollToBottom)
-            }.launchIn(viewModelScope)
+            .onEach { messages -> setState { copy(messages = messages.toImmutableList()) } }
+            .launchIn(viewModelScope)
     }
 
     override fun handleIntent(intent: ChatIntent) {
@@ -33,7 +31,6 @@ class ChatViewModel @Inject constructor(
             is ChatIntent.InputChanged -> setState { copy(input = intent.text) }
             ChatIntent.SendClicked -> send()
             ChatIntent.ErrorDismissed -> setState { copy(error = null) }
-            ChatIntent.SettingsClicked -> sendEffect(ChatEffect.NavigateToSettings)
         }
     }
 

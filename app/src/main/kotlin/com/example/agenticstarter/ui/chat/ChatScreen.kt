@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +37,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.agenticstarter.R
 import com.example.agenticstarter.core.common.AppError
-import com.example.agenticstarter.core.mvi.CollectEffects
 import com.example.agenticstarter.domain.model.ChatRole
 import com.example.agenticstarter.ui.theme.Spacing
 
@@ -46,17 +46,13 @@ fun ChatScreen(onOpenSettings: () -> Unit, viewModel: ChatViewModel = hiltViewMo
     val state by viewModel.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
-    CollectEffects(viewModel.effects) { effect ->
-        when (effect) {
-            ChatEffect.NavigateToSettings -> onOpenSettings()
-            ChatEffect.ScrollToBottom -> {
-                val last = listState.layoutInfo.totalItemsCount - 1
-                if (last >= 0) listState.animateScrollToItem(last)
-            }
-        }
+    // Scrolling is UI behaviour derived from state, so the screen reacts to state instead of a ViewModel event.
+    LaunchedEffect(state.messages.size) {
+        val last = listState.layoutInfo.totalItemsCount - 1
+        if (last >= 0) listState.animateScrollToItem(last)
     }
 
-    ChatContent(state = state, onIntent = viewModel::onIntent, listState = listState)
+    ChatContent(state = state, onIntent = viewModel::onIntent, onOpenSettings = onOpenSettings, listState = listState)
 }
 
 /** Stateless: renders [state] and reports [onIntent]. Previewable and testable without Hilt. */
@@ -65,6 +61,7 @@ fun ChatScreen(onOpenSettings: () -> Unit, viewModel: ChatViewModel = hiltViewMo
 fun ChatContent(
     state: ChatState,
     onIntent: (ChatIntent) -> Unit,
+    onOpenSettings: () -> Unit,
     listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier,
 ) {
@@ -74,7 +71,7 @@ fun ChatContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.chat_title)) },
                 actions = {
-                    IconButton(onClick = { onIntent(ChatIntent.SettingsClicked) }) {
+                    IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.chat_open_settings))
                     }
                 },

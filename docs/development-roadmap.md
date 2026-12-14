@@ -20,8 +20,8 @@
       check names and fix anything runner-specific ([CI/CD](ci-cd.md))
 - [ ] Release notes written from the actual changes (AI or otherwise), replacing the commit-subject list
 - [ ] Install and smoke-test a release build (R8 is on and `proguard-rules.pro` is empty)
-- [ ] Tests for `SendMessageUseCase`, `ChatRepositoryImpl` and `DataStoreSettingsRepository`; move
-      `MainDispatcherRule` out of `ui/chat/Fakes.kt` into a shared test folder
+- [x] Tests for `SendMessageUseCase`; `MainDispatcherRule` and fakes moved to the shared `testing/` test package
+- [ ] Tests for `ChatRepositoryImpl` and `DataStoreSettingsRepository`
 - [ ] More Konsist rules: `domain/` must not import `ui/` or `data/`, `data/` must not import `ui/`, naming and location
       of ViewModels and use cases
 - [ ] `androidTest` with `room3-testing` to test migrations, when the first migration appears

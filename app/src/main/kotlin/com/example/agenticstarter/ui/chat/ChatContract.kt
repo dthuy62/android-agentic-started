@@ -2,7 +2,6 @@ package com.example.agenticstarter.ui.chat
 
 import androidx.compose.runtime.Immutable
 import com.example.agenticstarter.core.common.AppError
-import com.example.agenticstarter.core.mvi.UiEffect
 import com.example.agenticstarter.core.mvi.UiIntent
 import com.example.agenticstarter.core.mvi.UiState
 import com.example.agenticstarter.domain.model.ChatMessage
@@ -27,12 +26,4 @@ sealed interface ChatIntent : UiIntent {
     data object SendClicked : ChatIntent
 
     data object ErrorDismissed : ChatIntent
-
-    data object SettingsClicked : ChatIntent
-}
-
-sealed interface ChatEffect : UiEffect {
-    data object ScrollToBottom : ChatEffect
-
-    data object NavigateToSettings : ChatEffect
 }
