@@ -1,4 +1,4 @@
-package com.example.agenticstarter.core.mvi
+package com.example.agenticstarter.core.ui.mvi
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

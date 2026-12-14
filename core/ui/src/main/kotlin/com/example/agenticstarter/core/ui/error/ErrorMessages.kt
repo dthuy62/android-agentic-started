@@ -1,10 +1,10 @@
-package com.example.agenticstarter.ui.error
+package com.example.agenticstarter.core.ui.error
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.example.agenticstarter.R
 import com.example.agenticstarter.core.common.error.CoreError
 import com.example.agenticstarter.core.common.error.DataSourceError
+import com.example.agenticstarter.core.ui.R
 
 /**
  * The only place that holds the text for [CoreError]s. A feature with its own error family handles it first and

@@ -3,11 +3,11 @@ package com.example.agenticstarter.ui.chat
 import com.example.agenticstarter.core.common.error.CoreError
 import com.example.agenticstarter.core.domain.usecase.ObserveMessagesUseCase
 import com.example.agenticstarter.core.domain.usecase.SendMessageUseCase
-import com.example.agenticstarter.testing.FakeChatEngine
-import com.example.agenticstarter.testing.FakeChatRepository
-import com.example.agenticstarter.testing.MainDispatcherRule
-import com.example.agenticstarter.testing.TestDispatchers
-import com.example.agenticstarter.testing.storageFull
+import com.example.agenticstarter.core.testing.FakeChatEngine
+import com.example.agenticstarter.core.testing.FakeChatRepository
+import com.example.agenticstarter.core.testing.MainDispatcherRule
+import com.example.agenticstarter.core.testing.TestDispatchers
+import com.example.agenticstarter.core.testing.storageFull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

@@ -1,4 +1,4 @@
-package com.example.agenticstarter.ui.theme
+package com.example.agenticstarter.core.designsystem.theme
 
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth

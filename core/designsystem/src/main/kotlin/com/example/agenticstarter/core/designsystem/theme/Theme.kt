@@ -1,4 +1,4 @@
-package com.example.agenticstarter.ui.theme
+package com.example.agenticstarter.core.designsystem.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

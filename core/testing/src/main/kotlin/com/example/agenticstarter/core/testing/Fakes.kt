@@ -1,4 +1,4 @@
-package com.example.agenticstarter.testing
+package com.example.agenticstarter.core.testing
 
 import arrow.core.Either
 import arrow.core.left

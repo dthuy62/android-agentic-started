@@ -2,6 +2,7 @@ package com.example.agenticstarter.screenshots
 
 import androidx.compose.runtime.Composable
 import com.example.agenticstarter.core.common.error.CoreError
+import com.example.agenticstarter.core.designsystem.theme.AppTheme
 import com.example.agenticstarter.core.model.ChatMessage
 import com.example.agenticstarter.core.model.ChatRole
 import com.example.agenticstarter.core.model.ThemeMode
@@ -9,7 +10,6 @@ import com.example.agenticstarter.ui.chat.ChatContent
 import com.example.agenticstarter.ui.chat.ChatState
 import com.example.agenticstarter.ui.settings.SettingsContent
 import com.example.agenticstarter.ui.settings.SettingsUiState
-import com.example.agenticstarter.ui.theme.AppTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.collections.immutable.persistentListOf

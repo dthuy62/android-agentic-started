@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.agenticstarter"
-        testInstrumentationRunner = "com.example.agenticstarter.HiltTestRunner"
+        testInstrumentationRunner = "com.example.agenticstarter.core.testing.HiltTestRunner"
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
         versionName = "0.1.0"
     }
@@ -62,6 +62,9 @@ roborazzi {
 dependencies {
     implementation(projects.core.domain)
     implementation(projects.core.data)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.ui)
+    implementation(projects.core.navigation)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -89,6 +92,7 @@ dependencies {
     implementation(libs.arrow.core)
     implementation(libs.timber)
 
+    testImplementation(projects.core.testing)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.konsist)
@@ -104,6 +108,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(projects.core.testing)
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
 }

@@ -3,8 +3,8 @@ package com.example.agenticstarter.ui.chat
 import androidx.compose.runtime.Immutable
 import com.example.agenticstarter.core.common.error.DataSourceError
 import com.example.agenticstarter.core.model.ChatMessage
-import com.example.agenticstarter.core.mvi.UiIntent
-import com.example.agenticstarter.core.mvi.UiState
+import com.example.agenticstarter.core.ui.mvi.UiIntent
+import com.example.agenticstarter.core.ui.mvi.UiState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 

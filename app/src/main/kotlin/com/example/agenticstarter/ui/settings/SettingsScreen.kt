@@ -28,10 +28,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.agenticstarter.R
+import com.example.agenticstarter.core.designsystem.theme.Spacing
+import com.example.agenticstarter.core.designsystem.theme.adaptiveContentWidth
 import com.example.agenticstarter.core.model.ThemeMode
-import com.example.agenticstarter.ui.error.message
-import com.example.agenticstarter.ui.theme.Spacing
-import com.example.agenticstarter.ui.theme.adaptiveContentWidth
+import com.example.agenticstarter.core.ui.error.message
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {

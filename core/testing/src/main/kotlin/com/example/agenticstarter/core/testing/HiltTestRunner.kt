@@ -1,4 +1,4 @@
-package com.example.agenticstarter
+package com.example.agenticstarter.core.testing
 
 import android.app.Application
 import android.content.Context

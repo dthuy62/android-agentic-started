@@ -5,10 +5,10 @@ import com.example.agenticstarter.core.common.error.CoreError
 import com.example.agenticstarter.core.common.error.DataSourceError
 import com.example.agenticstarter.core.domain.engine.ChatEngine
 import com.example.agenticstarter.core.model.ChatMessage
-import com.example.agenticstarter.testing.FakeChatEngine
-import com.example.agenticstarter.testing.FakeChatRepository
-import com.example.agenticstarter.testing.TestDispatchers
-import com.example.agenticstarter.testing.storageFull
+import com.example.agenticstarter.core.testing.FakeChatEngine
+import com.example.agenticstarter.core.testing.FakeChatRepository
+import com.example.agenticstarter.core.testing.TestDispatchers
+import com.example.agenticstarter.core.testing.storageFull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow

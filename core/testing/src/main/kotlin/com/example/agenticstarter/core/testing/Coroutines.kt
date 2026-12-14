@@ -1,4 +1,4 @@
-package com.example.agenticstarter.testing
+package com.example.agenticstarter.core.testing
 
 import com.example.agenticstarter.core.common.DispatcherProvider
 import kotlinx.coroutines.CoroutineDispatcher

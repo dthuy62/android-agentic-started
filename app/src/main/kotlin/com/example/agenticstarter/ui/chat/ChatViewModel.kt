@@ -5,7 +5,7 @@ import com.example.agenticstarter.core.domain.repository.ChatRepository
 import com.example.agenticstarter.core.domain.usecase.ObserveMessagesUseCase
 import com.example.agenticstarter.core.domain.usecase.ReplyProgress
 import com.example.agenticstarter.core.domain.usecase.SendMessageUseCase
-import com.example.agenticstarter.core.mvi.MviViewModel
+import com.example.agenticstarter.core.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList

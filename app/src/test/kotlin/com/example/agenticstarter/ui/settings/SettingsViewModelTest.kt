@@ -1,9 +1,9 @@
 package com.example.agenticstarter.ui.settings
 
 import com.example.agenticstarter.core.model.ThemeMode
-import com.example.agenticstarter.testing.FakeSettingsRepository
-import com.example.agenticstarter.testing.MainDispatcherRule
-import com.example.agenticstarter.testing.storageFull
+import com.example.agenticstarter.core.testing.FakeSettingsRepository
+import com.example.agenticstarter.core.testing.MainDispatcherRule
+import com.example.agenticstarter.core.testing.storageFull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

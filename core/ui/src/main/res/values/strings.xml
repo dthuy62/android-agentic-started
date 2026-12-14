@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_network_unavailable">No connection. Check your network and try again.</string>
+    <string name="error_rate_limited">Too many requests. Wait a moment and try again.</string>
+    <string name="error_storage_full">Your device is out of storage. Free up some space and try again.</string>
+    <string name="error_unexpected">Something went wrong. Please try again. (%1$s)</string>
+</resources>
