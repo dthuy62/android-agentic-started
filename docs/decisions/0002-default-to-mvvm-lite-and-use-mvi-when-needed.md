@@ -1,6 +1,8 @@
 # 2. Default to MVVM-lite and use MVI when needed
 
-Status: Accepted (2026-10-15). Effects replaced by [ADR 8](0008-model-ui-events-as-state.md).
+Status: Accepted (2026-10-15)
+
+The Effect part is replaced by [ADR 8](0008-model-ui-events-as-state.md).
 
 ## Context
 

@@ -1,6 +1,8 @@
 # 8. Model UI events as state, not as an effect channel
 
-Status: Accepted (2026-12-14). Replaces the "Effect" part of [ADR 2](0002-default-to-mvvm-lite-and-use-mvi-when-needed.md).
+Status: Accepted (2026-12-14)
+
+Replaces the "Effect" part of [ADR 2](0002-default-to-mvvm-lite-and-use-mvi-when-needed.md).
 
 ## Context
 

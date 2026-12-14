@@ -1,6 +1,8 @@
 # 10. Typed errors with DataSourceError and Arrow Either
 
-Status: Accepted (2026-12-14). Replaces [ADR 3](0003-return-outcome-for-expected-failures.md).
+Status: Accepted (2026-12-14)
+
+Replaces [ADR 3](0003-return-outcome-for-expected-failures.md).
 
 ## Context
 

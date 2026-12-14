@@ -1,6 +1,8 @@
 # 3. Return Outcome for expected failures
 
-Status: Superseded by [ADR 10](0010-typed-errors-with-datasourceerror-and-either.md) (2026-12-14)
+Status: Superseded by 0010 (2026-12-14)
+
+See [ADR 10](0010-typed-errors-with-datasourceerror-and-either.md).
 
 ## Context
 
