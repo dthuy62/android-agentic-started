@@ -13,7 +13,7 @@ Open the project in Android Studio and run the `app` configuration, or from a sh
 Verify everything before saying a task is done:
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck
+./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck
 ```
 
 `./gradlew ktlintFormat` fixes formatting. This is the same command CI runs.

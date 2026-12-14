@@ -37,5 +37,5 @@ concrete pain appears. Details and reasons: `docs/decisions/0005-scale-structure
 
 ## Done means
 
-`./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck` passes, and new ViewModel or use case logic
+`./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck` passes, and new ViewModel or use case logic
 has a unit test that uses fakes.

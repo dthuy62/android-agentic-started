@@ -15,5 +15,6 @@ description: Use when adding a new screen or feature under ui/ in this Android s
    case or mapper. Logic shared with another feature goes in `domain/`, not in either feature.
 4. Extend the generated `ui/<name>/<Name>ViewModelTest.kt` with fakes of domain interfaces and `MainDispatcherRule`
    (both in the shared `testing/` test package).
-5. Put user-facing text in `res/values/strings.xml`.
-6. Run `./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck`.
+5. Put user-facing text in `res/values/strings.xml`. Add light and dark entries for `<Name>Content` to
+   `screenshots/ScreenshotTest.kt`, then run `./gradlew recordRoborazziDebug` and check the PNGs.
+6. Run `./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck`.

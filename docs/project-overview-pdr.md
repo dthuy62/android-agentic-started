@@ -41,7 +41,7 @@ and a shared base ViewModel hierarchy beyond `MviViewModel`.
 ## Acceptance
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck
+./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck
 python3 -m unittest discover -s tools/agents -t tools/agents
 ```
 

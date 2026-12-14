@@ -15,6 +15,6 @@ in Claude Code, or the `mobile-app-config` CLI). Never edit `namespace`, `applic
 3. Flavors, if wanted: `mobile-app-config flavors`, then `mobile-app-config validate-flavors`.
 4. Firebase, if wanted (needs `firebase login`): `mobile-app-config firebase --mode single --project <project-id>`,
    or `--mode per-flavor --flavor dev=<id> --flavor stg=<id> --flavor prod=<id>`.
-5. Verify: `./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck`. With flavors the Android tasks
-   are per variant, for example `./gradlew assembleDevDebug testDevDebugUnitTest lintDevDebug detekt ktlintCheck`.
+5. Verify: `./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck`. With flavors the Android tasks
+   are per variant, for example `./gradlew assembleDevDebug testDevDebugUnitTest verifyRoborazziDevDebug lintDevDebug detekt ktlintCheck`.
 6. If the user changes a default decision recorded in `docs/decisions/`, write a new ADR with skill `adr`.

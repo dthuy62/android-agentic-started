@@ -39,6 +39,7 @@ import com.example.agenticstarter.R
 import com.example.agenticstarter.core.common.AppError
 import com.example.agenticstarter.domain.model.ChatRole
 import com.example.agenticstarter.ui.theme.Spacing
+import com.example.agenticstarter.ui.theme.adaptiveContentWidth
 
 /** Stateful entry point: wires the ViewModel. Contains no layout. */
 @Composable
@@ -78,7 +79,7 @@ fun ChatContent(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.fillMaxSize().padding(padding).adaptiveContentWidth()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (state.messages.isEmpty() && !state.isStreaming) {
                     Text(

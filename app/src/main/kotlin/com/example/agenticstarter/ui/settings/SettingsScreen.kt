@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.agenticstarter.R
 import com.example.agenticstarter.domain.model.ThemeMode
 import com.example.agenticstarter.ui.theme.Spacing
+import com.example.agenticstarter.ui.theme.adaptiveContentWidth
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -54,7 +55,7 @@ fun SettingsContent(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(Spacing.md)) {
+        Column(Modifier.fillMaxSize().padding(padding).adaptiveContentWidth().padding(Spacing.md)) {
             Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleMedium)
             ThemeMode.entries.forEach { mode ->
                 Row(

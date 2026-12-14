@@ -22,6 +22,8 @@
 - [ ] Install and smoke-test a release build (R8 is on and `proguard-rules.pro` is empty)
 - [x] Tests for `SendMessageUseCase`; `MainDispatcherRule` and fakes moved to the shared `testing/` test package
 - [ ] Tests for `DataStoreSettingsRepository`
+- [x] Compose UI tests and Roborazzi screenshot tests on the JVM; `androidTest` with `HiltTestRunner`
+- [x] Content width capped on large screens (`ui/theme/ContentWidth.kt`)
 - [ ] More Konsist rules: `domain/` must not import `ui/` or `data/`, `data/` must not import `ui/`, naming and location
       of ViewModels and use cases
 - [ ] `androidTest` with `room3-testing` to test migrations, when the first migration appears

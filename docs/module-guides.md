@@ -72,7 +72,7 @@ The app uses Room 3 (`androidx.room3`, [ADR 6](decisions/0006-use-room-3.md)).
    `fallbackToDestructiveMigrationFrom(...)` and `fallbackToDestructiveMigrationOnDowngrade()` are narrower.
    Chat history is real user data, so the starter does not use any of them.
 5. Test migrations with `MigrationTestHelper` from `androidx.room3:room3-testing` in `androidTest`, with the schema
-   folder as assets. Add this when the first migration appears; there is no `androidTest` source set yet.
+   folder as assets. Add this when the first migration appears; `androidTest` and `HiltTestRunner` are already set up.
 
 ## Change the app identity
 
