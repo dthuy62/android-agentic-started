@@ -11,7 +11,6 @@ import com.example.agenticstarter.core.domain.repository.SettingsRepository
 import com.example.agenticstarter.core.model.ChatMessage
 import com.example.agenticstarter.core.model.ChatRole
 import com.example.agenticstarter.core.model.ThemeMode
-import com.example.agenticstarter.data.error.ErrorReporter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asFlow
@@ -51,14 +50,6 @@ class FakeSettingsRepository : SettingsRepository {
         saveError?.let { return it.left() }
         this.mode.value = mode
         return Unit.right()
-    }
-}
-
-class FakeErrorReporter : ErrorReporter {
-    val reported = mutableListOf<Throwable>()
-
-    override fun report(error: Throwable) {
-        reported += error
     }
 }
 

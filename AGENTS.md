@@ -15,7 +15,7 @@ Package root = `namespace` in `app/build.gradle.kts`. Layers: `ui/` → `domain/
 
 - Import `data/` from `ui/`, or Android, Room or DataStore types from `domain/`.
 - Import one `ui/<feature>` from another; navigation goes through callbacks in `navigation/NavGraph.kt`.
-- Edit generated files (`build/`, `.gradle/`, `app/schemas/`); a hook blocks it.
+- Edit generated files (`build/`, `.gradle/`, `core/database/schemas/`); a hook blocks it.
 - Change the package, applicationId or app name by hand; use the `mobile-app-config` plugin.
 - Put dependency versions anywhere but `gradle/libs.versions.toml`.
 - Mix MVVM-lite and MVI in one screen, or add MVC or MVP.

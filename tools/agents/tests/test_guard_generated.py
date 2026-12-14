@@ -39,8 +39,8 @@ class GuardGeneratedTest(unittest.TestCase):
         self.assert_denied(result, "app/build/generated/X.kt", "build output")
 
     def test_denies_room_schema_by_relative_path(self) -> None:
-        result = run_hook(SCRIPT, self.root, self.edit("app/schemas/com.acme.AppDatabase/1.json"))
-        self.assert_denied(result, "app/schemas/com.acme.AppDatabase/1.json", "Room")
+        result = run_hook(SCRIPT, self.root, self.edit("core/database/schemas/com.acme.AppDatabase/1.json"))
+        self.assert_denied(result, "core/database/schemas/com.acme.AppDatabase/1.json", "Room")
 
     def test_denies_gradle_and_kotlin_caches_and_wrapper_jar(self) -> None:
         for path in (".gradle/8.0/x.bin", ".kotlin/sessions/a", "gradle/wrapper/gradle-wrapper.jar"):

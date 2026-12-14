@@ -9,8 +9,10 @@ import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
@@ -48,6 +50,8 @@ internal fun Project.configureKotlinJvm() {
 
 /** detekt and ktlint run in every module, so `./gradlew detekt ktlintCheck` from the root checks all code. */
 internal fun Project.configureStaticAnalysis() {
+    // Hilt generates test sources in modules that have no tests yet; an empty test run is not an error.
+    tasks.withType<Test>().configureEach { failOnNoDiscoveredTests.set(false) }
     pluginManager.apply(libs.pluginId("detekt"))
     pluginManager.apply(libs.pluginId("ktlint"))
     extensions.configure<DetektExtension> {

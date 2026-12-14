@@ -43,5 +43,5 @@ Root files: `MainApplication` (Hilt entry), `MainActivity` (applies the theme, h
 
 ## Generated and local files
 
-`build/`, `.gradle/` and `app/schemas/` are generated; hooks block hand edits. Commit `app/schemas/` (it records each
+`build/`, `.gradle/` and `core/database/schemas/` are generated; hooks block hand edits. Commit `core/database/schemas/` (it records each
 database version for migrations). `local.properties`, `.idea/` and signing files stay out of git; see `.gitignore`.

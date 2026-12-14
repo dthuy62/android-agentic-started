@@ -18,7 +18,7 @@
 - Prefer AndroidX/Jetpack or a maintained library over a hand-written helper. Versions go only in
   `gradle/libs.versions.toml`.
 - Room 3 (`androidx.room3`): change entities or DAOs, bump the database version and provide a migration;
-  `app/schemas/` is generated. Steps: `docs/module-guides.md`.
+  `core/database/schemas/` is generated. Steps: `docs/module-guides.md`.
 - Repositories are offline-first (ADR 9): the UI reads Room only; network data sources live in `data/network` with
   their own `@Serializable` wire model, a Retrofit and a fake implementation. Never overwrite local rows with a server
   copy. Work that must outlive a screen runs in the `@ApplicationScope` scope, not `viewModelScope`.

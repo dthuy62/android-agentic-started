@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.agentic.android.application)
     alias(libs.plugins.agentic.hilt)
-    alias(libs.plugins.agentic.android.room)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.roborazzi)
 }
@@ -14,9 +13,6 @@ android {
         testInstrumentationRunner = "com.example.agenticstarter.HiltTestRunner"
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
         versionName = "0.1.0"
-        // Empty means no backend: the app syncs to an in-memory fake (see di/NetworkModule.kt).
-        val backendUrl = providers.gradleProperty("backendUrl").orElse("").get()
-        buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
     }
 
     // Signing values only come from the environment (CI or a developer shell); without them release stays unsigned.
@@ -65,6 +61,7 @@ roborazzi {
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(projects.core.data)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -88,12 +85,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.hilt.navigation.compose)
-
-    implementation(libs.androidx.datastore.preferences)
-
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.kotlinx.serialization)
-    implementation(libs.okhttp.logging.interceptor)
 
     implementation(libs.arrow.core)
     implementation(libs.timber)
