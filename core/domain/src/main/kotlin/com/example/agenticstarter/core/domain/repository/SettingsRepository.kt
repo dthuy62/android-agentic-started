@@ -1,8 +1,8 @@
-package com.example.agenticstarter.domain.repository
+package com.example.agenticstarter.core.domain.repository
 
 import arrow.core.Either
 import com.example.agenticstarter.core.common.error.DataSourceError
-import com.example.agenticstarter.domain.model.ThemeMode
+import com.example.agenticstarter.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {

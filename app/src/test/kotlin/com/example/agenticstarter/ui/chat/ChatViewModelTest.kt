@@ -1,8 +1,8 @@
 package com.example.agenticstarter.ui.chat
 
 import com.example.agenticstarter.core.common.error.CoreError
-import com.example.agenticstarter.domain.usecase.ObserveMessagesUseCase
-import com.example.agenticstarter.domain.usecase.SendMessageUseCase
+import com.example.agenticstarter.core.domain.usecase.ObserveMessagesUseCase
+import com.example.agenticstarter.core.domain.usecase.SendMessageUseCase
 import com.example.agenticstarter.testing.FakeChatEngine
 import com.example.agenticstarter.testing.FakeChatRepository
 import com.example.agenticstarter.testing.MainDispatcherRule

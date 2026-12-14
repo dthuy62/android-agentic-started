@@ -2,9 +2,9 @@ package com.example.agenticstarter.data.engine
 
 import arrow.core.Either
 import com.example.agenticstarter.core.common.error.DataSourceError
+import com.example.agenticstarter.core.domain.engine.ChatEngine
+import com.example.agenticstarter.core.model.ChatMessage
 import com.example.agenticstarter.data.error.ErrorHandler
-import com.example.agenticstarter.domain.engine.ChatEngine
-import com.example.agenticstarter.domain.model.ChatMessage
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

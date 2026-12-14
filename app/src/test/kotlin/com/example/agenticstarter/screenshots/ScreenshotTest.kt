@@ -2,9 +2,9 @@ package com.example.agenticstarter.screenshots
 
 import androidx.compose.runtime.Composable
 import com.example.agenticstarter.core.common.error.CoreError
-import com.example.agenticstarter.domain.model.ChatMessage
-import com.example.agenticstarter.domain.model.ChatRole
-import com.example.agenticstarter.domain.model.ThemeMode
+import com.example.agenticstarter.core.model.ChatMessage
+import com.example.agenticstarter.core.model.ChatRole
+import com.example.agenticstarter.core.model.ThemeMode
 import com.example.agenticstarter.ui.chat.ChatContent
 import com.example.agenticstarter.ui.chat.ChatState
 import com.example.agenticstarter.ui.settings.SettingsContent

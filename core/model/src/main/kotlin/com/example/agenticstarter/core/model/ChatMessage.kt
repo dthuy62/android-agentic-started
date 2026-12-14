@@ -1,4 +1,4 @@
-package com.example.agenticstarter.domain.model
+package com.example.agenticstarter.core.model
 
 enum class ChatRole { User, Assistant }
 

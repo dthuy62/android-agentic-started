@@ -1,6 +1,6 @@
 package com.example.agenticstarter.ui.settings
 
-import com.example.agenticstarter.domain.model.ThemeMode
+import com.example.agenticstarter.core.model.ThemeMode
 import com.example.agenticstarter.testing.FakeSettingsRepository
 import com.example.agenticstarter.testing.MainDispatcherRule
 import com.example.agenticstarter.testing.storageFull

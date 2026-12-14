@@ -1,9 +1,9 @@
-package com.example.agenticstarter.domain.repository
+package com.example.agenticstarter.core.domain.repository
 
 import arrow.core.Either
 import com.example.agenticstarter.core.common.error.DataSourceError
-import com.example.agenticstarter.domain.model.ChatMessage
-import com.example.agenticstarter.domain.model.ChatRole
+import com.example.agenticstarter.core.model.ChatMessage
+import com.example.agenticstarter.core.model.ChatRole
 import kotlinx.coroutines.flow.Flow
 
 interface ChatRepository {

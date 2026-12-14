@@ -18,7 +18,7 @@ class ArchitectureTest {
 
     @Test
     fun `domain layer should not import Android framework types`() {
-        filesIn("domain").assertFalse { file ->
+        filesIn("core.domain").assertFalse { file ->
             file.imports.any { import ->
                 import.name.startsWith("android.") ||
                     import.name.startsWith("androidx.room.") ||

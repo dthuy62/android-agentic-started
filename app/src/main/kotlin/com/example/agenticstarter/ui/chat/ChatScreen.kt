@@ -37,7 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.agenticstarter.R
 import com.example.agenticstarter.core.common.error.DataSourceError
-import com.example.agenticstarter.domain.model.ChatRole
+import com.example.agenticstarter.core.model.ChatRole
 import com.example.agenticstarter.ui.error.message
 import com.example.agenticstarter.ui.theme.Spacing
 import com.example.agenticstarter.ui.theme.adaptiveContentWidth

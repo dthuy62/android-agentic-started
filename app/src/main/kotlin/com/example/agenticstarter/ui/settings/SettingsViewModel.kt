@@ -4,8 +4,8 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.agenticstarter.core.common.error.DataSourceError
-import com.example.agenticstarter.domain.model.ThemeMode
-import com.example.agenticstarter.domain.repository.SettingsRepository
+import com.example.agenticstarter.core.domain.repository.SettingsRepository
+import com.example.agenticstarter.core.model.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

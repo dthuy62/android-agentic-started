@@ -1,9 +1,9 @@
-package com.example.agenticstarter.domain.usecase
+package com.example.agenticstarter.core.domain.usecase
 
 import arrow.core.Either
 import com.example.agenticstarter.core.common.error.DataSourceError
-import com.example.agenticstarter.domain.model.ChatMessage
-import com.example.agenticstarter.domain.repository.ChatRepository
+import com.example.agenticstarter.core.domain.repository.ChatRepository
+import com.example.agenticstarter.core.model.ChatMessage
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 

@@ -3,12 +3,12 @@ package com.example.agenticstarter.data.repository.impl
 import arrow.core.left
 import arrow.core.right
 import com.example.agenticstarter.core.common.error.CoreError
+import com.example.agenticstarter.core.model.ChatRole
 import com.example.agenticstarter.data.error.ErrorHandler
 import com.example.agenticstarter.data.local.dao.ChatMessageDao
 import com.example.agenticstarter.data.local.entity.ChatMessageEntity
 import com.example.agenticstarter.data.network.ChatNetworkDataSource
 import com.example.agenticstarter.data.network.NetworkChatMessage
-import com.example.agenticstarter.domain.model.ChatRole
 import com.example.agenticstarter.testing.FakeErrorReporter
 import java.io.IOException
 import java.net.ConnectException

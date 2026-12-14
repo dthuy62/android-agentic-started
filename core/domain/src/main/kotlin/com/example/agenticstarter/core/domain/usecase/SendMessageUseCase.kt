@@ -1,11 +1,11 @@
-package com.example.agenticstarter.domain.usecase
+package com.example.agenticstarter.core.domain.usecase
 
 import arrow.core.raise.either
 import com.example.agenticstarter.core.common.DispatcherProvider
 import com.example.agenticstarter.core.common.error.DataSourceError
-import com.example.agenticstarter.domain.engine.ChatEngine
-import com.example.agenticstarter.domain.model.ChatRole
-import com.example.agenticstarter.domain.repository.ChatRepository
+import com.example.agenticstarter.core.domain.engine.ChatEngine
+import com.example.agenticstarter.core.domain.repository.ChatRepository
+import com.example.agenticstarter.core.model.ChatRole
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
