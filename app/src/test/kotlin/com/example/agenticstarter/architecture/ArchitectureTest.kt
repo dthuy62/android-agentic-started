@@ -9,7 +9,7 @@ import org.junit.Test
 class ArchitectureTest {
     // Derived from this file's own package so it survives the package rename done by mobile-app-config.
     private val root = ArchitectureTest::class.java.packageName.removeSuffix(".architecture")
-    private val sharedUiPackages = setOf("theme")
+    private val sharedUiPackages = setOf("theme", "error")
 
     @Test
     fun `ui layer should not import from data layer`() {
@@ -39,6 +39,20 @@ class ArchitectureTest {
                 file.imports.any { import -> others.any { import.name.startsWith("$root.ui.$it.") } }
             }
         }
+    }
+
+    @Test
+    fun `app code should read time from an injected Clock`() {
+        Konsist.scopeFromProduction().files.assertFalse { file -> "System.currentTimeMillis()" in file.text }
+    }
+
+    @Test
+    fun `only ErrorHandler catches exceptions`() {
+        // try/catch, Flow.catch, stdlib runCatching and Either.catch; `errors.runCatching` (ErrorHandler) is the way.
+        val catching = Regex("""\bcatch\s*[({]|(?<!\.)\brunCatching\s*\{|Either\.catch""")
+        Konsist.scopeFromProduction().files
+            .filterNot { it.name == "ErrorHandler" }
+            .assertFalse { file -> catching.containsMatchIn(file.text) }
     }
 
     private fun filesIn(subPackage: String): List<KoFileDeclaration> {

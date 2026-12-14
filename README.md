@@ -9,7 +9,7 @@ Two presentation patterns, each used where it fits: **MVVM-lite** (default) and 
 Requirements: Android Studio (current stable), JDK 21, Android SDK 37.
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck
+./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck
 ```
 
 Architecture rules are checked by Konsist tests, code smells by detekt (`config/detekt/detekt.yml`), formatting by
@@ -19,7 +19,7 @@ ktlint (`./gradlew ktlintFormat` fixes it).
 
 ```
 app/src/main/kotlin/<your/package>
-├── core/        common (AppError, Outcome, DispatcherProvider), mvi (MviViewModel)
+├── core/        common (DispatcherProvider, error/DataSourceError), mvi (MviViewModel)
 ├── domain/      model, repository (interfaces), engine (ports), usecase
 ├── data/        local (Room), preferences (DataStore), engine, repository/impl
 ├── di/          Hilt modules

@@ -12,4 +12,4 @@ paths:
 - Text comes from `res/values/strings.xml`; spacing from `ui/theme/Spacing`; colors and type from `MaterialTheme`.
 - Use `LazyColumn`/`LazyVerticalGrid` with stable keys for long or unbounded content.
 - Give each `XContent` a `@Preview`; keep previews free of Hilt and real data sources.
-- Keep navigation, snackbars and dialogs at the screen boundary, driven by callbacks or effects.
+- Keep navigation, snackbars and dialogs at the screen boundary, driven by callbacks or by state (ADR 8).

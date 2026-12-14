@@ -5,8 +5,9 @@
 - **Screens:** `XScreen` (stateful) + `XContent` (stateless, previewable, testable without Hilt).
 - **State:** immutable data class; sealed interface when states are exclusive; `ImmutableList` for lists. Never
   parallel booleans such as `isLoading` + `hasError`.
-- **Errors:** `data/` converts exceptions to `AppError`; repositories return `Outcome<T>`; the ViewModel maps `AppError`
-  to UI state; screens map it to a string resource ([ADR 3](decisions/0003-return-outcome-for-expected-failures.md)).
+- **Errors:** data sources return `Either<DataSourceError, T>` through `ErrorHandler`, the only code that catches; the
+  ViewModel keeps the error in UI state; screens get the text from `ui/error`
+  ([ADR 10](decisions/0010-typed-errors-with-datasourceerror-and-either.md)).
 - **Coroutines:** inject `DispatcherProvider`, never reference `Dispatchers.IO` directly; never swallow
   `CancellationException`.
 - **Use cases:** only for real logic or reuse (`SendMessageUseCase`). No pass-through wrappers.
@@ -36,10 +37,17 @@ Logic or a repository used by several features goes in `domain/`, never inside o
 ## Testing
 
 - ViewModels and use cases: plain JVM tests with fakes of domain interfaces and `MainDispatcherRule`; no mocking
-  library. Put a new fake next to the existing ones (`ui/chat/Fakes.kt`).
-- Assert on `state.value` and collected effects, not on internal calls. One behaviour per test, named after the
-  behaviour. Cover the failure path with a fake that returns `Outcome.Failure`.
-- Add Compose tests against `XContent` only when a screen has non-trivial rendering.
+  library. Fakes of domain ports and `MainDispatcherRule` live in the shared `testing/` test package;
+  add a new fake there.
+- Assert on `state.value`, not on internal calls. One behaviour per test, named after the
+  behaviour. Cover the failure path with a fake that returns a `Left`.
+- Add Compose tests against `XContent` only when a screen has non-trivial rendering. They run on the JVM with
+  Robolectric in `app/src/test` (example: `ui/chat/ChatContentTest.kt`), so no device is needed.
+- Screenshot tests (Roborazzi, `screenshots/ScreenshotTest.kt`) render each `XContent` in light, dark and tablet
+  sizes. Baselines live in `app/src/test/screenshots/`; after an intended UI change run
+  `./gradlew recordRoborazziDebug` and commit the new PNGs. `verifyRoborazziDebug` fails on any other diff.
+- `app/src/androidTest` holds the few end-to-end tests that need a real device (`NavigationTest`, Hilt via
+  `HiltTestRunner`). Run them with `./gradlew connectedDebugAndroidTest`; CI only compiles them.
 
 ## Automated checks
 

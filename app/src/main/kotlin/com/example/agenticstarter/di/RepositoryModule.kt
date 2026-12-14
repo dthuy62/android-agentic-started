@@ -1,6 +1,8 @@
 package com.example.agenticstarter.di
 
 import com.example.agenticstarter.data.engine.EchoChatEngine
+import com.example.agenticstarter.data.error.ErrorReporter
+import com.example.agenticstarter.data.error.TimberErrorReporter
 import com.example.agenticstarter.data.preferences.DataStoreSettingsRepository
 import com.example.agenticstarter.data.repository.impl.ChatRepositoryImpl
 import com.example.agenticstarter.domain.engine.ChatEngine
@@ -18,6 +20,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindChatRepository(impl: ChatRepositoryImpl): ChatRepository
+
+    @Binds
+    abstract fun bindErrorReporter(impl: TimberErrorReporter): ErrorReporter
 
     @Binds
     abstract fun bindChatEngine(impl: EchoChatEngine): ChatEngine

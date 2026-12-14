@@ -1,11 +1,14 @@
 package com.example.agenticstarter.ui.chat
 
-import com.example.agenticstarter.core.common.AppError
+import com.example.agenticstarter.core.common.error.CoreError
 import com.example.agenticstarter.domain.usecase.ObserveMessagesUseCase
 import com.example.agenticstarter.domain.usecase.SendMessageUseCase
+import com.example.agenticstarter.testing.FakeChatEngine
+import com.example.agenticstarter.testing.FakeChatRepository
+import com.example.agenticstarter.testing.MainDispatcherRule
+import com.example.agenticstarter.testing.TestDispatchers
+import com.example.agenticstarter.testing.storageFull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,6 +26,7 @@ class ChatViewModelTest {
     private fun viewModel(tokens: List<String> = listOf("Hi", " there")) = ChatViewModel(
         observeMessages = ObserveMessagesUseCase(repository),
         sendMessage = SendMessageUseCase(repository, FakeChatEngine(tokens), TestDispatchers(mainRule.dispatcher)),
+        repository = repository,
     )
 
     @Test
@@ -40,6 +44,13 @@ class ChatViewModelTest {
     }
 
     @Test
+    fun `failed restore on open shows a network error`() = runTest {
+        repository.refreshError = CoreError.NetworkUnavailable()
+
+        assertEquals(CoreError.NetworkUnavailable(), viewModel().state.value.error)
+    }
+
+    @Test
     fun `blank input is ignored`() = runTest {
         val vm = viewModel()
 
@@ -51,19 +62,19 @@ class ChatViewModelTest {
 
     @Test
     fun `storage failure is surfaced as error and streaming stops`() = runTest {
-        repository.failAppend = true
+        repository.appendError = storageFull
         val vm = viewModel()
 
         vm.onIntent(ChatIntent.InputChanged("hello"))
         vm.onIntent(ChatIntent.SendClicked)
 
-        assertTrue(vm.state.value.error is AppError.Storage)
+        assertEquals(storageFull, vm.state.value.error)
         assertNull(vm.state.value.streamingText)
     }
 
     @Test
     fun `dismissing the error clears it`() = runTest {
-        repository.failAppend = true
+        repository.appendError = storageFull
         val vm = viewModel()
         vm.onIntent(ChatIntent.InputChanged("hello"))
         vm.onIntent(ChatIntent.SendClicked)
@@ -71,16 +82,5 @@ class ChatViewModelTest {
         vm.onIntent(ChatIntent.ErrorDismissed)
 
         assertNull(vm.state.value.error)
-    }
-
-    @Test
-    fun `settings click emits a one-shot navigation effect`() = runTest {
-        val vm = viewModel()
-        val effects = mutableListOf<ChatEffect>()
-        backgroundScope.launch(mainRule.dispatcher) { vm.effects.toList(effects) }
-
-        vm.onIntent(ChatIntent.SettingsClicked)
-
-        assertTrue(ChatEffect.NavigateToSettings in effects)
     }
 }

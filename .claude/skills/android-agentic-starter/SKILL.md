@@ -12,9 +12,9 @@ Hilt bindings live in `di/RepositoryModule.kt`.
 
 - **MVVM-lite (default):** `@HiltViewModel`, one `StateFlow<UiState>`, user actions are plain functions.
   Example: `ui/settings`.
-- **MVI:** only for interdependent state, streaming or async work, or one-shot effects.
-  Extend `MviViewModel<State, Intent, Effect>`. Example: `ui/chat`.
-- Move a screen to MVI when you would add a third boolean flag, a `SharedFlow` for events, or you hit ordering
+- **MVI:** only for interdependent state or streaming and async work.
+  Extend `MviViewModel<State, Intent>`. Example: `ui/chat`.
+- Move a screen to MVI when you would add a third boolean flag, a second event field in state, or you hit ordering
   bugs between async calls. Never mix both in one screen.
 
 ## How much structure (the developer decides)
@@ -37,5 +37,5 @@ concrete pain appears. Details and reasons: `docs/decisions/0005-scale-structure
 
 ## Done means
 
-`./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck` passes, and new ViewModel or use case logic
+`./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck` passes, and new ViewModel or use case logic
 has a unit test that uses fakes.

@@ -2,6 +2,7 @@ package com.example.agenticstarter.ui.chat
 
 import androidx.lifecycle.viewModelScope
 import com.example.agenticstarter.core.mvi.MviViewModel
+import com.example.agenticstarter.domain.repository.ChatRepository
 import com.example.agenticstarter.domain.usecase.ObserveMessagesUseCase
 import com.example.agenticstarter.domain.usecase.ReplyProgress
 import com.example.agenticstarter.domain.usecase.SendMessageUseCase
@@ -17,15 +18,23 @@ import kotlinx.coroutines.launch
 class ChatViewModel @Inject constructor(
     observeMessages: ObserveMessagesUseCase,
     private val sendMessage: SendMessageUseCase,
-) : MviViewModel<ChatState, ChatIntent, ChatEffect>(ChatState()) {
+    // A plain repository call earns no use case (level 1 still injects the repository for pass-throughs).
+    private val repository: ChatRepository,
+) : MviViewModel<ChatState, ChatIntent>(ChatState()) {
     private var sendJob: Job? = null
 
     init {
         observeMessages()
-            .onEach { messages ->
-                setState { copy(messages = messages.toImmutableList()) }
-                sendEffect(ChatEffect.ScrollToBottom)
-            }.launchIn(viewModelScope)
+            .onEach { result ->
+                result.fold(
+                    ifLeft = { setState { copy(error = it) } },
+                    ifRight = { messages -> setState { copy(messages = messages.toImmutableList()) } },
+                )
+            }
+            .launchIn(viewModelScope)
+        viewModelScope.launch {
+            repository.refresh().onLeft { setState { copy(error = it) } }
+        }
     }
 
     override fun handleIntent(intent: ChatIntent) {
@@ -33,7 +42,6 @@ class ChatViewModel @Inject constructor(
             is ChatIntent.InputChanged -> setState { copy(input = intent.text) }
             ChatIntent.SendClicked -> send()
             ChatIntent.ErrorDismissed -> setState { copy(error = null) }
-            ChatIntent.SettingsClicked -> sendEffect(ChatEffect.NavigateToSettings)
         }
     }
 

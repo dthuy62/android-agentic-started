@@ -10,7 +10,6 @@ import com.example.agenticstarter.ui.chat.ChatRoute
 import com.example.agenticstarter.ui.chat.ChatScreen
 import com.example.agenticstarter.ui.settings.SettingsRoute
 import com.example.agenticstarter.ui.settings.SettingsScreen
-import java.util.Map.entry
 
 /**
  * The only place that knows about every feature. Features expose a Route and a Screen;
@@ -31,7 +30,16 @@ fun AppNavigation() {
         ),
         entryProvider =
         entryProvider {
-            entry<ChatRoute> { ChatScreen(onOpenSettings = { backStack.add(SettingsRoute) }) }
+            entry<ChatRoute> {
+                // Guard against a double tap pushing Settings twice.
+                ChatScreen(onOpenSettings = {
+                    if (backStack.lastOrNull() !=
+                        SettingsRoute
+                    ) {
+                        backStack.add(SettingsRoute)
+                    }
+                })
+            }
             entry<SettingsRoute> { SettingsScreen(onBack = { backStack.removeLastOrNull() }) }
         },
     )

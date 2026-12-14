@@ -14,6 +14,7 @@ description: Use when adding a new screen or feature under ui/ in this Android s
    fits (see "How much structure" there): a simple feature injects a domain repository interface directly, with no use
    case or mapper. Logic shared with another feature goes in `domain/`, not in either feature.
 4. Extend the generated `ui/<name>/<Name>ViewModelTest.kt` with fakes of domain interfaces and `MainDispatcherRule`
-   (see `ui/chat/Fakes.kt`).
-5. Put user-facing text in `res/values/strings.xml`.
-6. Run `./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck`.
+   (both in the shared `testing/` test package).
+5. Put user-facing text in `res/values/strings.xml`. Add light and dark entries for `<Name>Content` to
+   `screenshots/ScreenshotTest.kt`, then run `./gradlew recordRoborazziDebug` and check the PNGs.
+6. Run `./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck`.

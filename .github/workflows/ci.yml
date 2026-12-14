@@ -28,7 +28,8 @@ jobs:
       - name: Verify
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck
+          # assembleDebugAndroidTest only compiles instrumented tests; running them needs a device.
+          ./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck assembleDebugAndroidTest
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@v7
@@ -37,6 +38,7 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            app/build/outputs/roborazzi/
 
   release-build:
     if: ${{ github.event_name == 'pull_request' && github.base_ref == 'develop' }}

@@ -14,10 +14,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,12 +29,19 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.agenticstarter.R
 import com.example.agenticstarter.domain.model.ThemeMode
+import com.example.agenticstarter.ui.error.message
 import com.example.agenticstarter.ui.theme.Spacing
+import com.example.agenticstarter.ui.theme.adaptiveContentWidth
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsContent(state = state, onThemeModeSelected = viewModel::onThemeModeSelected, onBack = onBack)
+    SettingsContent(
+        state = state,
+        onThemeModeSelected = viewModel::onThemeModeSelected,
+        onErrorShown = viewModel::onErrorShown,
+        onBack = onBack,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,11 +49,21 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
 fun SettingsContent(
     state: SettingsUiState,
     onThemeModeSelected: (ThemeMode) -> Unit,
+    onErrorShown: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val errorMessage = state.error?.message()
+    LaunchedEffect(errorMessage) {
+        if (errorMessage != null) {
+            snackbarHostState.showSnackbar(errorMessage)
+            onErrorShown()
+        }
+    }
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
@@ -54,7 +75,7 @@ fun SettingsContent(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(Spacing.md)) {
+        Column(Modifier.fillMaxSize().padding(padding).adaptiveContentWidth().padding(Spacing.md)) {
             Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleMedium)
             ThemeMode.entries.forEach { mode ->
                 Row(

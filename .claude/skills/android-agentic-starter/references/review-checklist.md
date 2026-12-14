@@ -5,7 +5,7 @@
 - Is each screen MVVM-lite or MVI, not both, and would MVVM-lite have been enough?
 - Is every layer (use case, mapper, separate model) justified by a concrete need, not by habit?
 - Is UI state one immutable value with explicit exclusive states?
-- Are expected failures `Outcome`/`AppError`, and is `CancellationException` rethrown?
+- Do data sources go through `ErrorHandler` and return `Either<DataSourceError, T>`, with no other `catch` anywhere?
 - Is every new string in `strings.xml` and every spacing from `Spacing`?
 - Does new ViewModel or use case logic have a unit test with fakes?
 - Did the change alter structure, a command or a convention? If so, are `docs/` updated or an ADR written?

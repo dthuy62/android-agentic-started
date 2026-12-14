@@ -1,5 +1,8 @@
 package com.example.agenticstarter.data.engine
 
+import arrow.core.Either
+import com.example.agenticstarter.core.common.error.DataSourceError
+import com.example.agenticstarter.data.error.ErrorHandler
 import com.example.agenticstarter.domain.engine.ChatEngine
 import com.example.agenticstarter.domain.model.ChatMessage
 import javax.inject.Inject
@@ -12,8 +15,13 @@ import kotlinx.coroutines.flow.flow
  * Replace by binding another [ChatEngine] in RepositoryModule: Gemini via Firebase AI Logic,
  * an on-device model (MediaPipe / llama.cpp), or your own API. No other file changes.
  */
-class EchoChatEngine @Inject constructor() : ChatEngine {
-    override fun streamReply(history: List<ChatMessage>): Flow<String> = flow {
+class EchoChatEngine @Inject constructor(private val errors: ErrorHandler) : ChatEngine {
+    override fun streamReply(history: List<ChatMessage>): Flow<Either<DataSourceError, String>> =
+        errors.runCatchingStream(
+            tokens(history),
+        )
+
+    private fun tokens(history: List<ChatMessage>): Flow<String> = flow {
         val last = history.lastOrNull()?.text.orEmpty()
         "You said: $last".split(" ").forEachIndexed { index, word ->
             delay(TOKEN_DELAY_MS)

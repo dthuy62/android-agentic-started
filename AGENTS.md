@@ -6,7 +6,7 @@ Package root = `namespace` in `app/build.gradle.kts`. Layers: `ui/` → `domain/
 ## Verify (run before saying a task is done)
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck
+./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck
 ```
 
 `ktlintFormat` fixes formatting. Konsist tests in `app/src/test/.../architecture/` enforce the layer rules below.

@@ -22,8 +22,8 @@ tests and linters instead of prose alone.
 1. One Gradle module, `:app`, organized by package ([ADR 1](decisions/0001-use-a-single-app-module.md)).
 2. MVVM-lite by default and MVI where a screen needs it; one pattern per screen
    ([ADR 2](decisions/0002-default-to-mvvm-lite-and-use-mvi-when-needed.md)).
-3. Expected failures are `Outcome`/`AppError` values, and cancellation is never swallowed
-   ([ADR 3](decisions/0003-return-outcome-for-expected-failures.md)).
+3. Expected failures are `Either<DataSourceError, T>` values caught only in `ErrorHandler`, and cancellation is never swallowed
+   ([ADR 10](decisions/0010-typed-errors-with-datasourceerror-and-either.md)).
 4. App identity changes only through the `mobile-app-config` plugin
    ([ADR 4](decisions/0004-change-identity-via-mobile-app-config.md)).
 5. Dependency versions live only in `gradle/libs.versions.toml`.
@@ -41,7 +41,7 @@ and a shared base ViewModel hierarchy beyond `MviViewModel`.
 ## Acceptance
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest lintDebug detekt ktlintCheck
+./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck
 python3 -m unittest discover -s tools/agents -t tools/agents
 ```
 
