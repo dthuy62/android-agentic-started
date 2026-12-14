@@ -44,7 +44,7 @@ Logic or a repository used by several features goes in `domain/`, never inside o
 - Add Compose tests against `XContent` only when a screen has non-trivial rendering. They run on the JVM with
   Robolectric in `app/src/test` (example: `ui/chat/ChatContentTest.kt`), so no device is needed.
 - Screenshot tests (Roborazzi, `screenshots/ScreenshotTest.kt`) render each `XContent` in light, dark and tablet
-  sizes. Baselines live in `app/src/test/screenshots/`; after an intended UI change run
+  sizes. Baselines live in each feature's `src/test/screenshots/` (for example `feature/chat/impl/src/test/screenshots/`); after an intended UI change run
   `./gradlew recordRoborazziDebug` and commit the new PNGs. `verifyRoborazziDebug` fails on any other diff.
 - `app/src/androidTest` holds the few end-to-end tests that need a real device (`NavigationTest`, Hilt via
   `HiltTestRunner`). Run them with `./gradlew connectedDebugAndroidTest`; CI only compiles them.

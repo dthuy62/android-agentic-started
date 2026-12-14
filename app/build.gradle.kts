@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.agenticstarter"
-        testInstrumentationRunner = "com.example.agenticstarter.core.testing.HiltTestRunner"
+        testInstrumentationRunner = "com.example.agenticstarter.HiltTestRunner"
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
         versionName = "0.1.0"
     }
@@ -65,6 +65,9 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.ui)
     implementation(projects.core.navigation)
+    implementation(projects.feature.chat.api)
+    implementation(projects.feature.chat.impl)
+    implementation(projects.feature.settings.impl)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -108,7 +111,6 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(projects.core.testing)
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
 }

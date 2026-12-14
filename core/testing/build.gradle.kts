@@ -1,16 +1,10 @@
 plugins {
-    alias(libs.plugins.agentic.android.library)
+    alias(libs.plugins.agentic.jvm.library)
 }
 
-android {
-    namespace = "com.example.agenticstarter.core.testing"
-}
-
-// Fakes, coroutine rules and the Hilt test runner shared by every module's tests.
+// Fakes and coroutine rules shared by every module's tests. Pure Kotlin, so JVM modules can use it too.
 dependencies {
     api(projects.core.domain)
     api(libs.junit)
     api(libs.kotlinx.coroutines.test)
-    api(libs.androidx.test.runner)
-    api(libs.hilt.android.testing)
 }

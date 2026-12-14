@@ -6,6 +6,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.rules.ActivityScenarioRule
+import com.example.agenticstarter.feature.chat.impl.R as ChatR
+import com.example.agenticstarter.feature.settings.impl.R as SettingsR
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
@@ -25,10 +27,10 @@ class NavigationTest {
 
     @Test
     fun settings_opens_from_chat_and_closes_back_to_it() {
-        composeRule.onNodeWithContentDescription(composeRule.string(R.string.chat_open_settings)).performClick()
-        composeRule.onNodeWithText(composeRule.string(R.string.settings_theme)).assertExists()
+        composeRule.onNodeWithContentDescription(composeRule.string(ChatR.string.chat_open_settings)).performClick()
+        composeRule.onNodeWithText(composeRule.string(SettingsR.string.settings_theme)).assertExists()
 
-        composeRule.onNodeWithContentDescription(composeRule.string(R.string.settings_back)).performClick()
-        composeRule.onNodeWithText(composeRule.string(R.string.chat_input_hint)).assertExists()
+        composeRule.onNodeWithContentDescription(composeRule.string(SettingsR.string.settings_back)).performClick()
+        composeRule.onNodeWithText(composeRule.string(ChatR.string.chat_input_hint)).assertExists()
     }
 }

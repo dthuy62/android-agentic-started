@@ -3,42 +3,50 @@ package com.example.agenticstarter.architecture
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.verify.assertFalse
+import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * Rules the module graph cannot express. Pure Kotlin modules (core:model, common, domain) already reject Android
+ * types at compile time, and a module can only import what its build file depends on; these tests guard what a
+ * single new dependency line in a build file would otherwise let through.
+ */
 class ArchitectureTest {
     // Derived from this file's own package so it survives the package rename done by mobile-app-config.
     private val root = ArchitectureTest::class.java.packageName.removeSuffix(".architecture")
-    private val sharedUiPackages = setOf("theme", "error")
+    private val dataPackages = listOf("core.data", "core.database", "core.datastore", "core.network")
 
     @Test
-    fun `ui layer should not import from data layer`() {
-        filesIn("ui").assertFalse { file -> file.imports.any { it.name.startsWith("$root.data.") } }
-    }
-
-    @Test
-    fun `domain layer should not import Android framework types`() {
-        filesIn("core.domain").assertFalse { file ->
-            file.imports.any { import ->
-                import.name.startsWith("android.") ||
-                    import.name.startsWith("androidx.room.") ||
-                    import.name.startsWith("androidx.room3.") ||
-                    import.name.startsWith("androidx.datastore.")
-            }
+    fun `features never import the data layer`() {
+        filesIn("feature").assertFalse { file ->
+            file.imports.any { import -> dataPackages.any { import.name.startsWith("$root.$it.") } }
         }
     }
 
     @Test
-    fun `ui features should not import from each other`() {
-        val features = uiFeatures()
-        assertTrue("No ui features found; is the package layout still ui/<feature>?", features.isNotEmpty())
-
+    fun `features reach each other only through api modules`() {
+        val features = features()
         features.forEach { feature ->
-            val others = features - feature
-            filesIn("ui.$feature").assertFalse { file ->
-                file.imports.any { import -> others.any { import.name.startsWith("$root.ui.$it.") } }
+            filesIn("feature.$feature").assertFalse { file ->
+                file.imports.any { import ->
+                    (features - feature).any { import.name.startsWith("$root.feature.$it.impl.") }
+                }
             }
         }
+    }
+
+    @Test
+    fun `no feature build file depends on another feature impl`() {
+        val builds = File(projectRoot, "feature").walkTopDown().filter { it.name == "build.gradle.kts" }.toList()
+        assertTrue("No feature build files found", builds.isNotEmpty())
+        val featureImpl = Regex("""projects\.feature\.(\w+)\.impl""")
+        val offenders = builds.filter { build ->
+            val own = build.parentFile.parentFile.name
+            featureImpl.findAll(build.readText()).any { it.groupValues[1] != own }
+        }
+        assertEquals("Depend on the other feature's api module instead", emptyList<File>(), offenders)
     }
 
     @Test
@@ -55,16 +63,20 @@ class ArchitectureTest {
             .assertFalse { file -> catching.containsMatchIn(file.text) }
     }
 
+    private val projectRoot: File =
+        generateSequence(File(checkNotNull(System.getProperty("user.dir"))).absoluteFile) { it.parentFile }
+            .first { File(it, "settings.gradle.kts").exists() }
+
+    private fun features(): Set<String> = filesIn("feature")
+        .mapNotNull { it.packagee?.name?.removePrefix("$root.feature.")?.substringBefore('.') }
+        .toSet()
+        .also { assertTrue("Expected at least two features to compare", it.size >= 2) }
+
     private fun filesIn(subPackage: String): List<KoFileDeclaration> {
-        val files = Konsist.scopeFromPackage("$root.$subPackage..").files
+        val files = Konsist.scopeFromProduction().files.filter {
+            it.packagee?.name?.startsWith("$root.$subPackage.") == true
+        }
         assertTrue("No files found in $root.$subPackage; did the package move?", files.isNotEmpty())
         return files
     }
-
-    private fun uiFeatures(): Set<String> = filesIn("ui")
-        .mapNotNull { it.packagee?.name }
-        .filter { it.startsWith("$root.ui.") }
-        .map { it.removePrefix("$root.ui.").substringBefore('.') }
-        .filterNot { it in sharedUiPackages }
-        .toSet()
 }

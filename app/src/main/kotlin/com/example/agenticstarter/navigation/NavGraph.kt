@@ -1,46 +1,37 @@
 package com.example.agenticstarter.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.example.agenticstarter.ui.chat.ChatRoute
-import com.example.agenticstarter.ui.chat.ChatScreen
-import com.example.agenticstarter.ui.settings.SettingsRoute
-import com.example.agenticstarter.ui.settings.SettingsScreen
+import com.example.agenticstarter.core.navigation.Navigator
+import com.example.agenticstarter.feature.chat.api.ChatRoute
+import com.example.agenticstarter.feature.chat.impl.chatEntry
+import com.example.agenticstarter.feature.settings.impl.settingsEntry
 
 /**
- * The only place that knows about every feature. Features expose a Route and a Screen;
- * they never reference each other, they only receive callbacks like `onOpenSettings`.
+ * The only place that knows every feature's impl module: each feature registers its screens with an `xEntry`
+ * function, and features reach each other only through their `api` modules and the shared [Navigator].
  */
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(ChatRoute)
+    val navigator = remember(backStack) { Navigator(backStack) }
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = navigator::goBack,
         // Order matters: saved-state holder first, then the ViewModel store. Without the second one,
         // hiltViewModel() inside an entry would be scoped to the Activity and never cleared on pop.
-        entryDecorators =
-        listOf(
+        entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
-        entryProvider =
-        entryProvider {
-            entry<ChatRoute> {
-                // Guard against a double tap pushing Settings twice.
-                ChatScreen(onOpenSettings = {
-                    if (backStack.lastOrNull() !=
-                        SettingsRoute
-                    ) {
-                        backStack.add(SettingsRoute)
-                    }
-                })
-            }
-            entry<SettingsRoute> { SettingsScreen(onBack = { backStack.removeLastOrNull() }) }
+        entryProvider = entryProvider {
+            chatEntry(navigator)
+            settingsEntry(navigator)
         },
     )
 }

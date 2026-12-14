@@ -7,4 +7,6 @@ dependencies {
     api(projects.core.common)
     api(libs.arrow.core)
     implementation(libs.javax.inject)
+
+    testImplementation(projects.core.testing)
 }
