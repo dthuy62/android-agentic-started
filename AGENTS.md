@@ -1,7 +1,8 @@
 # AGENTS.md
 
-Android starter: one `:app` module, Jetpack Compose, Hilt, Room, DataStore, Navigation 3.
-Package root = `namespace` in `app/build.gradle.kts`. Layers: `ui/` → `domain/` ← `data/`, wired in `di/`.
+Android super app starter: Gradle modules like nowinandroid, Jetpack Compose, Hilt, Room, DataStore, Navigation 3.
+`:app` assembles `feature/<name>/{api,impl}` mini-apps over `core/*`; shared Gradle setup is in `build-logic/`.
+Dependencies point `feature:*:impl` → `core:domain` ← `core:data`; the module map is in `docs/codebase-summary.md`.
 
 ## Verify (run before saying a task is done)
 
@@ -9,14 +10,18 @@ Package root = `namespace` in `app/build.gradle.kts`. Layers: `ui/` → `domain/
 ./gradlew assembleDebug testDebugUnitTest verifyRoborazziDebug lintDebug detekt ktlintCheck
 ```
 
-`ktlintFormat` fixes formatting. Konsist tests in `app/src/test/.../architecture/` enforce the layer rules below.
+`ktlintFormat` fixes formatting. Module dependencies enforce most rules below; Konsist tests in
+`app/src/test/.../architecture/` guard the rest.
 
 ## Never
 
-- Import `data/` from `ui/`, or Android, Room or DataStore types from `domain/`.
-- Import one `ui/<feature>` from another; navigation goes through callbacks in `navigation/NavGraph.kt`.
+- Depend on `core:data`, `core:database`, `core:datastore` or `core:network` from a feature, or add Android types to
+  `core:model`, `core:common` or `core:domain` (pure Kotlin modules).
+- Depend on another feature's `impl`; open it through its `api` module (`navigator.navigateToX()`). Only `:app`
+  includes every impl, in `navigation/NavGraph.kt`.
+- Write module build logic by hand when a convention plugin in `build-logic/` covers it.
 - Edit generated files (`build/`, `.gradle/`, `core/database/schemas/`); a hook blocks it.
-- Change the package, applicationId or app name by hand; use the `mobile-app-config` plugin.
+- Change the applicationId or app name by hand; use the `mobile-app-config` plugin (it renames `:app` only).
 - Put dependency versions anywhere but `gradle/libs.versions.toml`.
 - Mix MVVM-lite and MVI in one screen, or add MVC or MVP.
 
@@ -28,7 +33,7 @@ lowest level that fits (skill `android-agentic-starter`).
 | Task                                             | Read first                        |
 |--------------------------------------------------|-----------------------------------|
 | Write ViewModel, use case, repository or DI code | skill `android-agentic-starter`   |
-| Add a screen                                     | skill `new-feature`               |
+| Add a screen or a mini-app (feature module)      | skill `new-feature`               |
 | Change Compose UI                                | `.claude/rules/compose-ui.md`     |
 | Write or fix tests                               | `.claude/rules/testing.md`        |
 | Understand the system, onboard, find a recipe    | `docs/README.md`                  |

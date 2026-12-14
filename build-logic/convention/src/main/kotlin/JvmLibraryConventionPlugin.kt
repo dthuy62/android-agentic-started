@@ -13,6 +13,8 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
         pluginManager.apply(libs.pluginId("kotlin-jvm"))
         configureKotlinJvm()
         configureStaticAnalysis()
+        // The verify command runs `testDebugUnitTest` in every module; here that name runs the JVM `test` task.
+        tasks.register("testDebugUnitTest") { dependsOn("test") }
         dependencies {
             "testImplementation"(libs.lib("junit"))
             "testImplementation"(libs.lib("kotlinx-coroutines-test"))

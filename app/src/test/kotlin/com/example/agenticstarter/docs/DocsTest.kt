@@ -101,7 +101,10 @@ class DocsTest {
         val NON_SLUG = Regex("[^a-z0-9 _-]")
         val LINE_SUFFIX = Regex(":\\d+$")
         val REPO_PATH_ROOTS =
-            listOf("app/", "docs/", "scripts/", "config/", "tools/", "gradle/", ".github/", ".claude/")
+            listOf(
+                "app/", "core/", "feature/", "build-logic/", "docs/", "scripts/", "config/", "tools/", "gradle/",
+                ".github/", ".claude/",
+            )
         val NOT_A_LITERAL_PATH = listOf("<", ">", "*", "...", " ", "{", "(")
     }
 }
