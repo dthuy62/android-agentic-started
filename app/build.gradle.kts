@@ -45,13 +45,21 @@ android {
     }
 }
 
-// DocsTest reads these files, so editing them must rerun the unit tests instead of reusing an up-to-date result.
+// DocsTest and ArchitectureTest read these files, so editing them must rerun the unit tests.
 tasks.withType<Test>().configureEach {
     inputs.files(
         rootProject.fileTree("docs"),
         rootProject.fileTree(".claude/skills"),
         rootProject.files("README.md", "AGENTS.md"),
     ).withPropertyName("docsInputs").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(
+        listOf("core", "feature").map { dir ->
+            rootProject.fileTree(dir) {
+                include("**/build.gradle.kts", "**/src/main/**/*.kt")
+                exclude("**/build/**")
+            }
+        },
+    ).withPropertyName("moduleSources").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 roborazzi {
