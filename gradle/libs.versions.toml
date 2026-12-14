@@ -82,6 +82,15 @@ roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = 
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-junit-rule = { module = "io.github.takahirom.roborazzi:roborazzi-junit-rule", version.ref = "roborazzi" }
 
+# --- Gradle plugins, for build-logic only
+android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+compose-gradlePlugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
+ksp-gradlePlugin = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }
+room3-gradlePlugin = { module = "androidx.room3:room3-gradle-plugin", version.ref = "room" }
+detekt-gradlePlugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+ktlint-gradlePlugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlint" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
@@ -95,3 +104,12 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 
+# Convention plugins from build-logic (no version: they come from the included build)
+agentic-android-application = { id = "agentic.android.application" }
+agentic-android-library = { id = "agentic.android.library" }
+agentic-android-library-compose = { id = "agentic.android.library.compose" }
+agentic-android-feature-api = { id = "agentic.android.feature.api" }
+agentic-android-feature-impl = { id = "agentic.android.feature.impl" }
+agentic-android-room = { id = "agentic.android.room" }
+agentic-hilt = { id = "agentic.hilt" }
+agentic-jvm-library = { id = "agentic.jvm.library" }

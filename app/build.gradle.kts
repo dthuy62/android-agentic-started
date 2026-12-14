@@ -1,23 +1,16 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.agentic.android.application)
+    alias(libs.plugins.agentic.hilt)
+    alias(libs.plugins.agentic.android.room)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.androidx.room3)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.detekt)
-    alias(libs.plugins.ktlint)
     alias(libs.plugins.roborazzi)
 }
 
 android {
     namespace = "com.example.agenticstarter"
-    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.agenticstarter"
-        minSdk = 26
-        targetSdk = 37
         testInstrumentationRunner = "com.example.agenticstarter.HiltTestRunner"
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
         versionName = "0.1.0"
@@ -51,25 +44,9 @@ android {
         }
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-
     buildFeatures {
-        compose = true
         buildConfig = true
     }
-
-    testOptions {
-        unitTests.isReturnDefaultValues = true
-        // Robolectric needs merged resources to render Compose UI tests and screenshots on the JVM.
-        unitTests.isIncludeAndroidResources = true
-    }
-}
-
-room3 {
-    schemaDirectory("$projectDir/schemas")
 }
 
 // DocsTest reads these files, so editing them must rerun the unit tests instead of reusing an up-to-date result.
@@ -84,11 +61,6 @@ tasks.withType<Test>().configureEach {
 roborazzi {
     // Baselines are committed next to the tests; `recordRoborazziDebug` rewrites them, `verifyRoborazziDebug` checks.
     outputDir.set(file("src/test/screenshots"))
-}
-
-detekt {
-    config.setFrom("$rootDir/config/detekt/detekt.yml")
-    buildUponDefaultConfig = true
 }
 
 dependencies {
@@ -113,12 +85,8 @@ dependencies {
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.kotlinx.coroutines.android)
 
-    implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
-    ksp(libs.hilt.compiler)
 
-    implementation(libs.androidx.room3.runtime)
-    ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.retrofit)
