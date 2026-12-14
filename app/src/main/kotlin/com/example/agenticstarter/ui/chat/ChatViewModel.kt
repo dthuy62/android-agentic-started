@@ -1,7 +1,9 @@
 package com.example.agenticstarter.ui.chat
 
 import androidx.lifecycle.viewModelScope
+import com.example.agenticstarter.core.common.Outcome
 import com.example.agenticstarter.core.mvi.MviViewModel
+import com.example.agenticstarter.domain.repository.ChatRepository
 import com.example.agenticstarter.domain.usecase.ObserveMessagesUseCase
 import com.example.agenticstarter.domain.usecase.ReplyProgress
 import com.example.agenticstarter.domain.usecase.SendMessageUseCase
@@ -17,6 +19,8 @@ import kotlinx.coroutines.launch
 class ChatViewModel @Inject constructor(
     observeMessages: ObserveMessagesUseCase,
     private val sendMessage: SendMessageUseCase,
+    // A plain repository call earns no use case (level 1 still injects the repository for pass-throughs).
+    private val repository: ChatRepository,
 ) : MviViewModel<ChatState, ChatIntent>(ChatState()) {
     private var sendJob: Job? = null
 
@@ -24,6 +28,10 @@ class ChatViewModel @Inject constructor(
         observeMessages()
             .onEach { messages -> setState { copy(messages = messages.toImmutableList()) } }
             .launchIn(viewModelScope)
+        viewModelScope.launch {
+            val result = repository.refresh()
+            if (result is Outcome.Failure) setState { copy(error = result.error) }
+        }
     }
 
     override fun handleIntent(intent: ChatIntent) {

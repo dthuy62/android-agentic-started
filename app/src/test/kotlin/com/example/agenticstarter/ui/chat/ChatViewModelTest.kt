@@ -25,6 +25,7 @@ class ChatViewModelTest {
     private fun viewModel(tokens: List<String> = listOf("Hi", " there")) = ChatViewModel(
         observeMessages = ObserveMessagesUseCase(repository),
         sendMessage = SendMessageUseCase(repository, FakeChatEngine(tokens), TestDispatchers(mainRule.dispatcher)),
+        repository = repository,
     )
 
     @Test
@@ -39,6 +40,13 @@ class ChatViewModelTest {
         assertEquals("", state.input)
         assertNull(state.streamingText)
         assertNull(state.error)
+    }
+
+    @Test
+    fun `failed restore on open shows a network error`() = runTest {
+        repository.refreshError = AppError.Network
+
+        assertEquals(AppError.Network, viewModel().state.value.error)
     }
 
     @Test

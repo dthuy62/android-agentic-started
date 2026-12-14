@@ -1,21 +1,35 @@
 package com.example.agenticstarter.data.repository.impl
 
 import com.example.agenticstarter.core.common.AppError
+import com.example.agenticstarter.core.common.ApplicationScope
 import com.example.agenticstarter.core.common.Outcome
 import com.example.agenticstarter.core.common.map
 import com.example.agenticstarter.core.common.outcomeOf
 import com.example.agenticstarter.data.local.dao.ChatMessageDao
 import com.example.agenticstarter.data.local.entity.ChatMessageEntity
+import com.example.agenticstarter.data.network.ChatNetworkDataSource
+import com.example.agenticstarter.data.network.NetworkChatMessage
 import com.example.agenticstarter.domain.model.ChatMessage
 import com.example.agenticstarter.domain.model.ChatRole
 import com.example.agenticstarter.domain.repository.ChatRepository
 import javax.inject.Inject
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import timber.log.Timber
 
-class ChatRepositoryImpl @Inject constructor(private val dao: ChatMessageDao, private val clock: Clock) :
-    ChatRepository {
+/**
+ * Offline-first: Room is the source of truth and the UI only ever reads Room. The backend is a copy:
+ * every write is pushed after it is stored, and [refresh] restores from it only when the device has nothing.
+ */
+class ChatRepositoryImpl @Inject constructor(
+    private val dao: ChatMessageDao,
+    private val network: ChatNetworkDataSource,
+    private val clock: Clock,
+    @param:ApplicationScope private val appScope: CoroutineScope,
+) : ChatRepository {
     override fun observeMessages(): Flow<List<ChatMessage>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
 
@@ -23,8 +37,28 @@ class ChatRepositoryImpl @Inject constructor(private val dao: ChatMessageDao, pr
         outcomeOf(onError = { AppError.Storage(it) }) {
             val now = clock.now().toEpochMilliseconds()
             dao.insert(ChatMessageEntity(role = role.name, text = text, createdAtMillis = now))
-        }.map { }
+        }.map { pushToNetwork() }
+
+    override suspend fun refresh(): Outcome<Unit> = outcomeOf {
+        if (dao.count() == 0) dao.insertAll(network.loadMessages().mapNotNull { it.toEntityOrNull() })
+    }
+
+    // Runs in the app scope so leaving the screen does not cancel it. A failed push is retried by the next write,
+    // which sends the whole snapshot again; the local copy is never at risk.
+    private fun pushToNetwork() {
+        appScope.launch {
+            val result = outcomeOf { network.saveMessages(dao.getAll().map { it.toNetwork() }) }
+            if (result is Outcome.Failure) Timber.w("Chat sync failed: %s", result.error)
+        }
+    }
 }
 
 private fun ChatMessageEntity.toDomain() =
     ChatMessage(id = id, role = ChatRole.valueOf(role), text = text, createdAtMillis = createdAtMillis)
+
+private fun ChatMessageEntity.toNetwork() =
+    NetworkChatMessage(role = role, text = text, createdAtMillis = createdAtMillis)
+
+// Server data is untrusted: an unknown role would crash ChatRole.valueOf when Room is read, so drop that row here.
+private fun NetworkChatMessage.toEntityOrNull() = ChatRole.entries.firstOrNull { it.name == role }
+    ?.let { ChatMessageEntity(role = it.name, text = text, createdAtMillis = createdAtMillis) }

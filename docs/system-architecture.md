@@ -7,13 +7,15 @@ flowchart LR
     UI["ui/feature<br/>Screen + ViewModel"] --> UC["domain/usecase<br/>only for real or shared logic"]
     UI --> PORTS
     UC --> PORTS["domain/repository, domain/engine<br/>interfaces (ports)"]
-    DATA["data/<br/>Room, DataStore, engines"] -. implements .-> PORTS
+    DATA["data/<br/>Room, DataStore, network, engines"] -. implements .-> PORTS
     DI["di/<br/>Hilt @Binds"] -. wires .-> DATA
 ```
 
 - `ui/` depends on `domain/`. `domain/` depends on Kotlin only. `data/` depends on `domain/`.
 - The domain defines ports (`ChatRepository`, `ChatEngine`); `data/` implements them; `di/RepositoryModule` binds them.
   Replacing Room, a REST API or an AI model touches `data/` plus one `@Binds`.
+- Repositories are offline-first: the UI reads Room only, and the network keeps it in sync
+  ([ADR 9](decisions/0009-offline-first-with-room-as-source-of-truth.md)).
 - It is one Gradle module on purpose ([ADR 1](decisions/0001-use-a-single-app-module.md)). The compiler cannot stop
   `ui/` from importing `data/`, so Konsist tests do (see [code standards](code-standards.md#automated-checks)).
 - How many layers a feature really needs is a per-feature decision

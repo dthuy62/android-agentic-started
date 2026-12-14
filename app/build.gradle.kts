@@ -19,6 +19,9 @@ android {
         targetSdk = 37
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
         versionName = "0.1.0"
+        // Empty means no backend: the app syncs to an in-memory fake (see di/NetworkModule.kt).
+        val backendUrl = providers.gradleProperty("backendUrl").orElse("").get()
+        buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
     }
 
     // Signing values only come from the environment (CI or a developer shell); without them release stays unsigned.
@@ -97,6 +100,7 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.kotlinx.coroutines.android)
 
@@ -107,6 +111,10 @@ dependencies {
     implementation(libs.androidx.room3.runtime)
     ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.datastore.preferences)
+
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.okhttp.logging.interceptor)
 
     implementation(libs.timber)
 

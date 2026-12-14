@@ -42,6 +42,20 @@ Features never import each other; if one must open the other, `NavGraph.kt` pass
 3. Keep prompt templates, safety settings and model names in `data/`.
 4. Add a fake or a test for the new engine; `SendMessageUseCase` tests keep using a fake engine.
 
+## Connect a backend
+
+Chat syncs offline-first ([ADR 9](decisions/0009-offline-first-with-room-as-source-of-truth.md)). With no backend the
+app uses `FakeChatNetworkDataSource`, an in-memory copy.
+
+1. Point the build at your server: `./gradlew assembleDebug -PbackendUrl=https://api.example.com/` (or set
+   `backendUrl` in `~/.gradle/gradle.properties`). The URL must end with `/`. `di/NetworkModule` then binds
+   `RetrofitChatNetwork`.
+2. Change the endpoints in `ChatApi` (`data/network/RetrofitChatNetwork.kt`) and the fields of `NetworkChatMessage` to
+   match the server. Mapping to and from the Room entity stays in `ChatRepositoryImpl`.
+3. Add headers such as auth tokens with an OkHttp interceptor in `NetworkModule`; never put tokens in `BuildConfig`.
+4. For a new resource, add a `XNetworkDataSource` interface with a Retrofit and a fake implementation, and keep the
+   repository reading from Room.
+
 ## Change the database
 
 The app uses Room 3 (`androidx.room3`, [ADR 6](decisions/0006-use-room-3.md)).

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.flowOf
 class FakeChatRepository : ChatRepository {
     private val messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     var failAppend = false
+    var refreshError: AppError? = null
 
     override fun observeMessages(): Flow<List<ChatMessage>> = messages
 
@@ -26,6 +27,8 @@ class FakeChatRepository : ChatRepository {
         messages.value += ChatMessage(id = messages.value.size + 1L, role = role, text = text, createdAtMillis = 0L)
         return Outcome.Success(Unit)
     }
+
+    override suspend fun refresh(): Outcome<Unit> = refreshError?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
 }
 
 class FakeChatEngine(private val tokens: List<String>) : ChatEngine {

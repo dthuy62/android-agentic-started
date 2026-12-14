@@ -21,12 +21,15 @@
 - [ ] Release notes written from the actual changes (AI or otherwise), replacing the commit-subject list
 - [ ] Install and smoke-test a release build (R8 is on and `proguard-rules.pro` is empty)
 - [x] Tests for `SendMessageUseCase`; `MainDispatcherRule` and fakes moved to the shared `testing/` test package
-- [ ] Tests for `ChatRepositoryImpl` and `DataStoreSettingsRepository`
+- [ ] Tests for `DataStoreSettingsRepository`
 - [ ] More Konsist rules: `domain/` must not import `ui/` or `data/`, `data/` must not import `ui/`, naming and location
       of ViewModels and use cases
 - [ ] `androidTest` with `room3-testing` to test migrations, when the first migration appears
 - [ ] A lightweight way to record a deliberate exception to a Konsist rule
-- [ ] A real engine behind `ChatEngine` and a network layer, when a project needs them
+- [x] Network layer (Retrofit + fake) and offline-first chat repository ([ADR 9](decisions/0009-offline-first-with-room-as-source-of-truth.md))
+- [x] Tests for `ChatRepositoryImpl`
+- [ ] A real engine behind `ChatEngine`, when a project needs one
+- [ ] Incremental sync with WorkManager, when several devices write
 - [ ] Extract Gradle modules (level 3) when build time or team ownership calls for it
 
 ## Dependency note

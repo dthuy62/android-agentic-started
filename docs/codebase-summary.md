@@ -7,12 +7,13 @@ done with `mobile-app-config`.
 
 | Package                               | Holds                                                 | Never holds                            |
 |---------------------------------------|-------------------------------------------------------|----------------------------------------|
-| `core/common`                         | `AppError`, `Outcome`, `DispatcherProvider`           | Android imports                        |
+| `core/common`                         | `AppError`, `Outcome`, `DispatcherProvider`, `@ApplicationScope` | Android imports                        |
 | `core/mvi`                            | `MviViewModel`, `UiState`, `UiIntent`                    | feature logic                          |
 | `domain/model`                        | plain data classes and enums                          | annotations from Room or serialization |
 | `domain/repository`, `domain/engine`  | interfaces (ports)                                    | implementations                        |
 | `domain/usecase`                      | logic that is real or reused                          | pass-through wrappers                  |
 | `data/local`, `data/preferences`      | Room, DataStore                                       | domain rules                           |
+| `data/network`                        | network data sources and their wire models (Retrofit, fake) | domain rules                     |
 | `data/repository/impl`, `data/engine` | port implementations, mappers                         | UI types                               |
 | `di`                                  | Hilt modules                                          | business logic                         |
 | `navigation`                          | `NavGraph.kt`, the only file that knows every feature | feature logic                          |
@@ -26,7 +27,7 @@ Root files: `MainApplication` (Hilt entry), `MainActivity` (applies the theme, h
 
 | Feature       | Pattern              | Structure level                                       | Notes                                       |
 |---------------|----------------------|-------------------------------------------------------|---------------------------------------------|
-| `ui/chat`     | MVI (`MviViewModel`) | 1: use cases, Room entity split from the domain model | streaming reply, persistence, scroll on new message |
+| `ui/chat`     | MVI (`MviViewModel`) | 1: use cases, Room entity split from the domain model | streaming reply, offline-first sync, scroll on new message |
 | `ui/settings` | MVVM-lite            | 0: ViewModel talks to the repository directly         | theme mode in DataStore                     |
 
 ## Lifetimes
@@ -36,7 +37,8 @@ Root files: `MainApplication` (Hilt entry), `MainActivity` (applies the theme, h
 | `ChatViewModel`, `SettingsViewModel`                             | back stack entry; cleared when popped | `hiltViewModel()` in `NavGraph.kt`        |
 | `MainViewModel`                                                  | activity                              | `by viewModels()`                         |
 | `ChatRepositoryImpl`, `DataStoreSettingsRepository`              | app singleton                         | `@Binds @Singleton` in `RepositoryModule` |
-| `AppDatabase`, `DispatcherProvider`                              | app singleton                         | `DatabaseModule`, `CoroutinesModule`      |
+| `AppDatabase`, `DispatcherProvider`, `@ApplicationScope` scope   | app singleton                         | `DatabaseModule`, `CoroutinesModule`      |
+| `ChatNetworkDataSource`, `Retrofit`, `OkHttpClient`              | app singleton                         | `NetworkModule`                           |
 | `SendMessageUseCase`, `ObserveMessagesUseCase`, `EchoChatEngine` | unscoped, new per injection           | `@Inject constructor`                     |
 
 ## Generated and local files
