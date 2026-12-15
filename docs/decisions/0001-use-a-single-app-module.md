@@ -1,6 +1,8 @@
 # 1. Use a single app module
 
-Status: Accepted (2026-10-15)
+Status: Superseded by 0011 (2026-12-14)
+
+On the super app branch, see [ADR 11](0011-split-into-feature-and-core-modules.md).
 
 ## Context
 

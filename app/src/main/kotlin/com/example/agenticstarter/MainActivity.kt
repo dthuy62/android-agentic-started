@@ -8,9 +8,9 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.agenticstarter.domain.model.ThemeMode
+import com.example.agenticstarter.core.designsystem.theme.AppTheme
+import com.example.agenticstarter.core.model.ThemeMode
 import com.example.agenticstarter.navigation.AppNavigation
-import com.example.agenticstarter.ui.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

@@ -63,7 +63,8 @@ def generated_hint(rel: str) -> str | None:
         return "the Gradle wrapper; change the version with ./gradlew wrapper --gradle-version <version>."
     if parts[0] in (".gradle", ".kotlin"):
         return "a Gradle/Kotlin cache; it is rebuilt automatically."
-    if len(parts) > 2 and parts[0] == "app" and parts[1] == "schemas":
+    # <module>/schemas/... in any module, e.g. core/database/schemas/, but never a source folder named schemas.
+    if "schemas" in parts[:-1] and "src" not in parts[: parts.index("schemas")]:
         return "Room exports this from @Database classes; change the entity/DAO and rebuild."
     for part in parts[:-1]:
         if part == "src":

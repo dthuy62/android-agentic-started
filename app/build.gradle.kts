@@ -1,29 +1,18 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.agentic.android.application)
+    alias(libs.plugins.agentic.hilt)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.androidx.room3)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.detekt)
-    alias(libs.plugins.ktlint)
     alias(libs.plugins.roborazzi)
 }
 
 android {
     namespace = "com.example.agenticstarter"
-    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.agenticstarter"
-        minSdk = 26
-        targetSdk = 37
         testInstrumentationRunner = "com.example.agenticstarter.HiltTestRunner"
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
         versionName = "0.1.0"
-        // Empty means no backend: the app syncs to an in-memory fake (see di/NetworkModule.kt).
-        val backendUrl = providers.gradleProperty("backendUrl").orElse("").get()
-        buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
     }
 
     // Signing values only come from the environment (CI or a developer shell); without them release stays unsigned.
@@ -51,34 +40,26 @@ android {
         }
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-
     buildFeatures {
-        compose = true
         buildConfig = true
     }
-
-    testOptions {
-        unitTests.isReturnDefaultValues = true
-        // Robolectric needs merged resources to render Compose UI tests and screenshots on the JVM.
-        unitTests.isIncludeAndroidResources = true
-    }
 }
 
-room3 {
-    schemaDirectory("$projectDir/schemas")
-}
-
-// DocsTest reads these files, so editing them must rerun the unit tests instead of reusing an up-to-date result.
+// DocsTest and ArchitectureTest read these files, so editing them must rerun the unit tests.
 tasks.withType<Test>().configureEach {
     inputs.files(
         rootProject.fileTree("docs"),
         rootProject.fileTree(".claude/skills"),
         rootProject.files("README.md", "AGENTS.md"),
     ).withPropertyName("docsInputs").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(
+        listOf("core", "feature").map { dir ->
+            rootProject.fileTree(dir) {
+                include("**/build.gradle.kts", "**/src/main/**/*.kt")
+                exclude("**/build/**")
+            }
+        },
+    ).withPropertyName("moduleSources").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 roborazzi {
@@ -86,12 +67,19 @@ roborazzi {
     outputDir.set(file("src/test/screenshots"))
 }
 
-detekt {
-    config.setFrom("$rootDir/config/detekt/detekt.yml")
-    buildUponDefaultConfig = true
-}
-
 dependencies {
+    implementation(projects.core.domain)
+    implementation(projects.core.data)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.ui)
+    implementation(projects.core.navigation)
+    implementation(projects.feature.shop.impl)
+    implementation(projects.feature.payment.impl)
+    implementation(projects.feature.home.api)
+    implementation(projects.feature.home.impl)
+    implementation(projects.feature.chat.impl)
+    implementation(projects.feature.settings.impl)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -113,21 +101,12 @@ dependencies {
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.kotlinx.coroutines.android)
 
-    implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
-    ksp(libs.hilt.compiler)
-
-    implementation(libs.androidx.room3.runtime)
-    ksp(libs.androidx.room3.compiler)
-    implementation(libs.androidx.datastore.preferences)
-
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.kotlinx.serialization)
-    implementation(libs.okhttp.logging.interceptor)
 
     implementation(libs.arrow.core)
     implementation(libs.timber)
 
+    testImplementation(projects.core.testing)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.konsist)

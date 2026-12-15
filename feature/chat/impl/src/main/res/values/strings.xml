@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">Chat</string>
+    <string name="chat_input_hint">Message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_open_settings">Settings</string>
+    <string name="chat_empty">Say something to start the conversation.</string>
+    <string name="chat_dismiss">Dismiss</string>
+</resources>
