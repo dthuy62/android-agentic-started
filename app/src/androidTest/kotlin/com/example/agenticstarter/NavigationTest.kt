@@ -13,7 +13,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
 import org.junit.Test
 
-/** End to end on a device: real Activity, Hilt graph, Room and Navigation 3. */
+/** End to end on a device: Home tiles from Hilt, Room and Navigation 3 across three feature modules. */
 @HiltAndroidTest
 class NavigationTest {
     @get:Rule(order = 0)
@@ -26,7 +26,8 @@ class NavigationTest {
         activity.getString(id)
 
     @Test
-    fun settings_opens_from_chat_and_closes_back_to_it() {
+    fun home_opens_chat_and_chat_opens_settings() {
+        composeRule.onNodeWithText(composeRule.string(ChatR.string.chat_title)).performClick()
         composeRule.onNodeWithContentDescription(composeRule.string(ChatR.string.chat_open_settings)).performClick()
         composeRule.onNodeWithText(composeRule.string(SettingsR.string.settings_theme)).assertExists()
 

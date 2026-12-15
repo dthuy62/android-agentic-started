@@ -8,8 +8,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.agenticstarter.core.navigation.Navigator
-import com.example.agenticstarter.feature.chat.api.ChatRoute
 import com.example.agenticstarter.feature.chat.impl.chatEntry
+import com.example.agenticstarter.feature.home.api.HomeRoute
+import com.example.agenticstarter.feature.home.impl.homeEntry
 import com.example.agenticstarter.feature.settings.impl.settingsEntry
 
 /**
@@ -18,7 +19,7 @@ import com.example.agenticstarter.feature.settings.impl.settingsEntry
  */
 @Composable
 fun AppNavigation() {
-    val backStack = rememberNavBackStack(ChatRoute)
+    val backStack = rememberNavBackStack(HomeRoute)
     val navigator = remember(backStack) { Navigator(backStack) }
     NavDisplay(
         backStack = backStack,
@@ -30,6 +31,7 @@ fun AppNavigation() {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
+            homeEntry(navigator)
             chatEntry(navigator)
             settingsEntry(navigator)
         },

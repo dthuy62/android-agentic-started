@@ -9,5 +9,4 @@ android {
 dependencies {
     implementation(projects.feature.chat.api)
     implementation(projects.feature.settings.api)
-    implementation(libs.androidx.compose.material.icons.core)
 }

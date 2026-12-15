@@ -34,6 +34,7 @@ core/navigation         Navigator over the Nav3 back stack
 core/testing            shared fakes and test rules                     (JVM, tests only)
 feature/<name>/api      XRoute : NavKey, navigateToX() extension
 feature/<name>/impl     screens, ViewModels, XEntry.kt, tests
+feature/home/...        start screen: a grid of every mini-app's tile
 feature/chat/...        MVI example
 feature/settings/...    MVVM-lite example
 build-logic/convention  convention plugins that every module applies

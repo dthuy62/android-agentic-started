@@ -11,6 +11,8 @@ description: Use when adding a new screen, feature or mini-app to this Android s
      and a starter `<Name>ViewModelTest`. Add `--mvi` for an `MviViewModel` with a `<Name>Contract` file instead.
    - both in `settings.gradle.kts`, the impl in `app/build.gradle.kts`, and `<name>Entry(navigator)` in
      `navigation/NavGraph.kt`.
+   - a Home tile: `<Name>MiniAppModule` provides a `MiniApp` (title, icon, route, order) `@IntoSet`. Pick a real
+     icon and order. Delete the file when the screen is part of another mini-app rather than a mini-app of its own.
 2. Then run `./gradlew ktlintFormat`.
 3. To open it from another feature, add `implementation(projects.feature.<name>.api)` to that feature's
    `build.gradle.kts` and call `navigator.navigateTo<Name>()`. Never depend on another feature's `impl`.

@@ -112,11 +112,14 @@ Hilt wires everything. Interfaces live in `core:domain`, implementations in `cor
 ## Navigation
 
 Navigation 3 with one back stack. `app/.../navigation/NavGraph.kt` owns it: it wraps the stack in a `Navigator`
-(`core:navigation`) and builds `entryProvider { chatEntry(navigator); settingsEntry(navigator) }`. Each feature `impl`
-has an `XEntry.kt` that registers its screen.
+(`core:navigation`), starts on `HomeRoute` and builds `entryProvider { homeEntry(navigator); chatEntry(navigator); ... }`.
+Each feature `impl` has an `XEntry.kt` that registers its screen.
 
 - Features open each other through `navigateToX()` extensions in the other feature's `api` module. Chat opens settings
   with `navigateToSettings()` from `feature:settings:api`.
+- Home is a launcher. A mini-app's `impl` puts a tile on it with a Hilt `@IntoSet` provider of `MiniApp` (`core:ui`:
+  title, icon, route, order), as `ChatMiniAppModule` does. Home lists every tile it is given and depends on no other
+  feature, so adding a mini-app never edits Home. A screen that belongs to another mini-app provides no tile.
 - Screens take navigation as callbacks (`onOpenSettings`, `onBack`), and the entry wires them to the `Navigator`.
 - Two entry decorators (saved-state holder, then ViewModel store) scope `hiltViewModel()` to the back stack entry, so it
   is cleared on pop.

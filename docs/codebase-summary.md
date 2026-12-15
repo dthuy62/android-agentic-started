@@ -29,13 +29,16 @@ JVM modules.
 
 | Module (package)                | Holds                                                                                              |
 |---------------------------------|----------------------------------------------------------------------------------------------------|
+| `:feature:home:api`             | `HomeRoute`, the start destination                                                                 |
+| `:feature:home:impl`            | `HomeScreen` (grid of `MiniApp` tiles), `HomeViewModel`, `HomeModule` (declares the tile set), tests, `HomeScreenshotTest` |
 | `:feature:chat:api`             | `ChatRoute` (a `NavKey`)                                                                           |
-| `:feature:chat:impl`            | `ChatScreen`, `ChatViewModel`, `ChatContract.kt`, `ChatEntry.kt` (`chatEntry(navigator)`), tests, `ChatScreenshotTest` and its baselines |
+| `:feature:chat:impl`            | `ChatScreen`, `ChatViewModel`, `ChatContract.kt`, `ChatEntry.kt` (`chatEntry(navigator)`), `ChatMiniAppModule` (Home tile), tests, `ChatScreenshotTest` and its baselines |
 | `:feature:settings:api`         | `SettingsRoute` (a `NavKey`), `Navigator.navigateToSettings()`                                     |
 | `:feature:settings:impl`        | `SettingsScreen`, `SettingsViewModel`, `SettingsEntry.kt` (`settingsEntry(navigator)`), tests, `SettingsScreenshotTest` and its baseline |
 
 | Feature  | Pattern              | Structure level                                              | Notes                                                       |
 |----------|----------------------|--------------------------------------------------------------|-------------------------------------------------------------|
+| home     | MVVM-lite            | 0: no repository; tiles come from Hilt (`Set<MiniApp>`)      | knows no other feature; opens a tile's route                |
 | chat     | MVI (`MviViewModel`) | 1: use cases, Room entity split from the domain model        | streaming reply, offline-first sync, opens settings through `feature:settings:api` |
 | settings | MVVM-lite            | 0: ViewModel talks to the repository directly                | theme mode in DataStore                                     |
 

@@ -23,6 +23,7 @@ class AndroidFeatureImplConventionPlugin : Plugin<Project> {
             "implementation"(project(":core:designsystem"))
             "implementation"(project(":core:domain"))
             "implementation"(project(":core:navigation"))
+            "implementation"(libs.lib("androidx-compose-material-icons-core"))
             "implementation"(libs.lib("androidx-lifecycle-runtime-compose"))
             "implementation"(libs.lib("androidx-lifecycle-viewmodel-compose"))
             "implementation"(libs.lib("hilt-navigation-compose"))

@@ -8,5 +8,4 @@ android {
 
 dependencies {
     implementation(projects.feature.settings.api)
-    implementation(libs.androidx.compose.material.icons.core)
 }

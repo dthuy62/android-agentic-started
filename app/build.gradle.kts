@@ -73,7 +73,8 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.ui)
     implementation(projects.core.navigation)
-    implementation(projects.feature.chat.api)
+    implementation(projects.feature.home.api)
+    implementation(projects.feature.home.impl)
     implementation(projects.feature.chat.impl)
     implementation(projects.feature.settings.impl)
 

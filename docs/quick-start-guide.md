@@ -31,7 +31,8 @@ scripts/new-feature.sh profile --mvi    # MVI with a Contract file
 ```
 
 The script creates `:feature:profile:api` and `:feature:profile:impl` and registers them in `settings.gradle.kts` and
-`:app`, and adds the new entry to `navigation/NavGraph.kt`. A feature's entry is a function in its `impl`, like
+`:app`, adds the new entry to `navigation/NavGraph.kt`, and gives it a Home tile (`ProfileMiniAppModule`; delete that
+file if the screen is part of another mini-app). A feature's entry is a function in its `impl`, like
 the one in `feature/settings/impl` (`SettingsEntry.kt`):
 
 ```kotlin

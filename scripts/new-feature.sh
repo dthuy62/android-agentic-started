@@ -74,6 +74,38 @@ fun EntryProviderScope<NavKey>.${NAME}Entry(navigator: Navigator) {
 }
 KT
 
+mkdir -p "$MODULE/impl/src/main/res/values"
+cat > "$MODULE/impl/src/main/res/values/strings.xml" <<KT
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="${NAME}_title">${CAP}</string>
+</resources>
+KT
+
+# A tile on Home. Delete this file if the feature is a screen of another mini-app, not one of its own.
+cat > "$DIR/${CAP}MiniAppModule.kt" <<KT
+package $PKG
+
+import $BASE_PKG.core.ui.miniapp.MiniApp
+import $API_PKG.${CAP}Route
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+
+/** Puts $NAME on the Home grid. Delete this module to keep the feature off Home. */
+@Module
+@InstallIn(SingletonComponent::class)
+object ${CAP}MiniAppModule {
+    @Provides
+    @IntoSet
+    fun miniApp() = MiniApp(title = R.string.${NAME}_title, icon = Icons.Default.Star, route = ${CAP}Route, order = 50)
+}
+KT
+
 if [[ "$STYLE" == "--mvi" ]]; then
 cat > "$DIR/${CAP}Contract.kt" <<KT
 package $PKG
@@ -225,6 +257,6 @@ printf 'include(":feature:%s:api")\ninclude(":feature:%s:impl")\n' "$NAME" "$NAM
 perl -0pi -e "s/(    implementation\(projects\.core\.navigation\)\n)/\$1    implementation(projects.feature.$NAME.impl)\n/" "$GRADLE"
 perl -0pi -e "s/(import \Q$BASE_PKG\E\.core\.navigation\.Navigator\n)/\$1import $PKG.${NAME}Entry\n/; s/(entryProvider = entryProvider \{\n)/\$1            ${NAME}Entry(navigator)\n/" "$NAV_GRAPH"
 
-echo "Created feature/$NAME/api and feature/$NAME/impl (${STYLE:---mvvm-lite}) and registered them in settings.gradle.kts and :app."
+echo "Created feature/$NAME/api and feature/$NAME/impl (${STYLE:---mvvm-lite}), registered them in settings.gradle.kts and :app, and added a Home tile (${CAP}MiniAppModule)."
 echo "Open it from another feature: add implementation(projects.feature.$NAME.api) there and call navigator.navigateTo${CAP}()."
 echo "Run ./gradlew ktlintFormat, then add light and dark screenshot tests for ${CAP}Content (see feature/chat/impl)."

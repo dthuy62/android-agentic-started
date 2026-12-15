@@ -8,6 +8,7 @@ android {
 
 dependencies {
     api(projects.core.common)
+    api(projects.core.navigation)
     api(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.compose.ui)
 }
