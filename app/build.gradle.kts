@@ -120,6 +120,7 @@ dependencies {
     implementation(libs.androidx.room3.runtime)
     ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.tink.android)
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)

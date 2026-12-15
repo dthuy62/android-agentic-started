@@ -1,6 +1,7 @@
 package com.example.agenticstarter.di
 
 import com.example.agenticstarter.BuildConfig
+import com.example.agenticstarter.data.network.AuthInterceptor
 import com.example.agenticstarter.data.network.ChatNetworkDataSource
 import com.example.agenticstarter.data.network.FakeChatNetworkDataSource
 import com.example.agenticstarter.data.network.RetrofitChatNetwork
@@ -26,7 +27,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
+    fun provideOkHttpClient(auth: AuthInterceptor): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(auth)
         .addInterceptor(
             HttpLoggingInterceptor().apply {
                 level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE

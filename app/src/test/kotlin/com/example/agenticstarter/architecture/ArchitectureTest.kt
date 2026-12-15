@@ -3,6 +3,7 @@ package com.example.agenticstarter.architecture
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.verify.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -53,6 +54,25 @@ class ArchitectureTest {
         Konsist.scopeFromProduction().files
             .filterNot { it.name == "ErrorHandler" }
             .assertFalse { file -> catching.containsMatchIn(file.text) }
+    }
+
+    @Test
+    fun `every UserDataStore is cleared on sign-out`() {
+        // SessionManager clears only the stores bound into its set; one that is not bound keeps a user's data.
+        val stores = Konsist.scopeFromProduction().classes()
+            .filter { cls -> cls.parents().any { it.name == "UserDataStore" } }
+            .map { it.name }
+        assertTrue("No UserDataStore found; did it move?", stores.isNotEmpty())
+        val bound = Konsist.scopeFromProduction().functions()
+            .filter { it.hasAnnotationWithName("IntoSet") && it.returnType?.name == "UserDataStore" }
+            .flatMap { fn -> fn.parameters.map { it.type.name } }
+            .toSet()
+        assertEquals("Bind these with @Binds @IntoSet", emptyList<String>(), stores.filterNot { it in bound })
+    }
+
+    @Test
+    fun `repositories hold user data, so they never run work in the app scope`() {
+        filesIn("data.repository").assertFalse { file -> file.imports.any { it.name.endsWith(".ApplicationScope") } }
     }
 
     private fun filesIn(subPackage: String): List<KoFileDeclaration> {

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.agenticstarter.core.common.error.DataSourceError
 import com.example.agenticstarter.domain.model.ThemeMode
 import com.example.agenticstarter.domain.repository.SettingsRepository
+import com.example.agenticstarter.domain.session.SessionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +29,10 @@ data class SettingsUiState(
  * It talks to the repository directly: a use case here would be a pass-through.
  */
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val repository: SettingsRepository) : ViewModel() {
+class SettingsViewModel @Inject constructor(
+    private val repository: SettingsRepository,
+    private val sessions: SessionManager,
+) : ViewModel() {
     private val error = MutableStateFlow<DataSourceError?>(null)
 
     val uiState: StateFlow<SettingsUiState> =
@@ -37,6 +41,16 @@ class SettingsViewModel @Inject constructor(private val repository: SettingsRepo
 
     fun onThemeModeSelected(mode: ThemeMode) {
         viewModelScope.launch { repository.setThemeMode(mode).onLeft { error.value = it } }
+    }
+
+    /** The app leaves the signed-in screens when the session changes; this screen does not navigate. */
+    fun signOut() {
+        viewModelScope.launch { sessions.signOut() }
+    }
+
+    /** Debug builds only: what a refused token refresh does. */
+    fun expireSession() {
+        viewModelScope.launch { sessions.expire() }
     }
 
     fun onErrorShown() {

@@ -7,6 +7,8 @@ import com.example.agenticstarter.domain.model.ChatRole
 import com.example.agenticstarter.domain.model.ThemeMode
 import com.example.agenticstarter.ui.chat.ChatContent
 import com.example.agenticstarter.ui.chat.ChatState
+import com.example.agenticstarter.ui.login.LoginContent
+import com.example.agenticstarter.ui.login.LoginUiState
 import com.example.agenticstarter.ui.settings.SettingsContent
 import com.example.agenticstarter.ui.settings.SettingsUiState
 import com.example.agenticstarter.ui.theme.AppTheme
@@ -67,7 +69,25 @@ class ScreenshotTest {
 
     @Test
     fun settings() = snap("settings") {
-        SettingsContent(SettingsUiState(ThemeMode.Dark), onThemeModeSelected = {}, onErrorShown = {}, onBack = {})
+        SettingsContent(SettingsUiState(ThemeMode.Dark), onThemeModeSelected = {
+        }, onErrorShown = {}, onSignOut = {}, onBack = {})
+    }
+
+    @Test
+    fun login() = snap("login") { LoginContent(LoginUiState(username = "alice"), onUsernameChange = {}, onSignIn = {}) }
+
+    @Test
+    fun login_expired_dark() = snap("login_expired_dark", dark = true) {
+        LoginContent(LoginUiState(sessionExpired = true), onUsernameChange = {}, onSignIn = {})
+    }
+
+    @Test
+    fun login_failed() = snap("login_failed") {
+        LoginContent(
+            LoginUiState(username = "alice", error = CoreError.NetworkUnavailable()),
+            onUsernameChange = {},
+            onSignIn = {},
+        )
     }
 
     private fun snap(name: String, dark: Boolean = false, content: @Composable () -> Unit) =

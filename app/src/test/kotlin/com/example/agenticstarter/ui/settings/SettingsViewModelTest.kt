@@ -1,6 +1,9 @@
 package com.example.agenticstarter.ui.settings
 
 import com.example.agenticstarter.domain.model.ThemeMode
+import com.example.agenticstarter.domain.session.SessionState
+import com.example.agenticstarter.domain.session.UserId
+import com.example.agenticstarter.testing.FakeSessionManager
 import com.example.agenticstarter.testing.FakeSettingsRepository
 import com.example.agenticstarter.testing.MainDispatcherRule
 import com.example.agenticstarter.testing.storageFull
@@ -17,7 +20,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `selecting a theme updates ui state`() = runTest {
-        val vm = SettingsViewModel(FakeSettingsRepository())
+        val vm = SettingsViewModel(FakeSettingsRepository(), FakeSessionManager())
         backgroundScope.launch(mainRule.dispatcher) { vm.uiState.collect {} }
 
         vm.onThemeModeSelected(ThemeMode.Dark)
@@ -28,7 +31,7 @@ class SettingsViewModelTest {
     @Test
     fun `a failed save keeps the theme and shows the error once`() = runTest {
         val repository = FakeSettingsRepository().apply { saveError = storageFull }
-        val vm = SettingsViewModel(repository)
+        val vm = SettingsViewModel(repository, FakeSessionManager())
         backgroundScope.launch(mainRule.dispatcher) { vm.uiState.collect {} }
 
         vm.onThemeModeSelected(ThemeMode.Dark)
@@ -37,5 +40,15 @@ class SettingsViewModelTest {
 
         vm.onErrorShown()
         assertNull(vm.uiState.value.error)
+    }
+
+    @Test
+    fun `signing out ends the session`() = runTest {
+        val sessions = FakeSessionManager(SessionState.Active(UserId("user-a")))
+        val vm = SettingsViewModel(FakeSettingsRepository(), sessions)
+
+        vm.signOut()
+
+        assertEquals(SessionState.SignedOut(expired = false), sessions.state.value)
     }
 }
