@@ -63,6 +63,7 @@ class FakeSessionManager(initial: SessionState = SessionState.SignedOut()) : Ses
     private val mutableState = MutableStateFlow(initial)
     override val state: StateFlow<SessionState> = mutableState
     var signInError: DataSourceError? = null
+    var signOutError: DataSourceError? = null
     val signInNames = mutableListOf<String>()
 
     override suspend fun signIn(username: String): Either<DataSourceError, Unit> {
@@ -72,8 +73,10 @@ class FakeSessionManager(initial: SessionState = SessionState.SignedOut()) : Ses
         return Unit.right()
     }
 
-    override suspend fun signOut() {
+    override suspend fun signOut(): Either<DataSourceError, Unit> {
+        signOutError?.let { return it.left() }
         mutableState.value = SessionState.SignedOut(expired = false)
+        return Unit.right()
     }
 
     override suspend fun expire() {

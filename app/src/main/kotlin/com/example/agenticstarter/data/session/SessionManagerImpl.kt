@@ -51,8 +51,10 @@ class SessionManagerImpl @Inject constructor(
     private val restoration: Job = appScope.launch { restoreSession() }
 
     private suspend fun restoreSession() = mutex.withLock {
-        // An unreadable session (Keystore key lost) is reported by ErrorHandler and reads as signed out.
-        val session = errors.runCatching { sessionStore.readSession() }.getOrNull()
+        val session = errors.runCatching(SessionErrorMapper) { sessionStore.readSession() }
+            // One that can never be read (Keystore key lost) is removed; a disk error keeps it for the next launch.
+            .onLeft { if (it is SessionError.Unreadable) errors.runCatching { sessionStore.clearSession() } }
+            .getOrNull()
         mutableState.value = if (session != null && ensureLocalDataBelongsTo(session.userId).isRight()) {
             SessionState.Active(UserId(session.userId))
         } else {
@@ -75,19 +77,27 @@ class SessionManagerImpl @Inject constructor(
         }
     }
 
-    override suspend fun signOut() = endSession(expired = false)
+    override suspend fun signOut(): Either<DataSourceError, Unit> = endSession(expired = false)
 
-    override suspend fun expire() = endSession(expired = true)
+    override suspend fun expire() {
+        endSession(expired = true)
+    }
 
-    private suspend fun endSession(expired: Boolean) = withContext(NonCancellable) {
+    private suspend fun endSession(expired: Boolean): Either<DataSourceError, Unit> = withContext(NonCancellable) {
         restoration.join()
         mutex.withLock {
-            if (mutableState.value !is SessionState.Active) return@withLock
-            val dataCleared = clearUserScope().isRight()
+            if (mutableState.value !is SessionState.Active) return@withLock Unit.right()
+            // The session goes first: if it cannot be removed, the next launch would sign the user back in, so a
+            // sign-out fails and changes nothing. An expired session is already refused and is ended anyway.
+            val sessionCleared = errors.runCatching { sessionStore.clearSession() }
+            if (sessionCleared.isLeft() && !expired) return@withLock sessionCleared
+            // No screen of the user is shown from here, so none writes their data while it is cleared.
+            mutableState.value = SessionState.Ending
             // A failed clear keeps the owner, so the next sign-in of someone else clears again.
-            errors.runCatching { sessionStore.clearSession(forgetDataOwner = dataCleared) }
+            if (clearUserScope().isRight()) errors.runCatching { sessionStore.clearDataOwner() }
             // Emitted even if clearing failed: the app must still leave the signed-in screens.
             mutableState.value = SessionState.SignedOut(expired)
+            Unit.right()
         }
     }
 

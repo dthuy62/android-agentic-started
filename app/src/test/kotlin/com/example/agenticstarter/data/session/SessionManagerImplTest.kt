@@ -8,6 +8,7 @@ import com.example.agenticstarter.domain.session.UserDataStore
 import com.example.agenticstarter.domain.session.UserId
 import com.example.agenticstarter.testing.FakeErrorReporter
 import java.io.IOException
+import java.security.GeneralSecurityException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -63,6 +64,60 @@ class SessionManagerImplTest {
         assertEquals(SessionState.SignedOut(expired = false), manager.state.value)
         assertNull(sessionStore.session)
         assertEquals(1, database.clears)
+    }
+
+    @Test
+    fun `a session that can never be read is removed`() = runTest {
+        sessionStore.session = StoredSession("user-alice", "token")
+        sessionStore.readError = GeneralSecurityException("key lost")
+
+        assertEquals(SessionState.SignedOut(), manager().state.value)
+        assertNull(sessionStore.session)
+    }
+
+    @Test
+    fun `a session that fails to load from disk is kept for the next launch`() = runTest {
+        sessionStore.session = StoredSession("user-alice", "token")
+        sessionStore.readError = IOException("disk")
+
+        assertEquals(SessionState.SignedOut(), manager().state.value)
+        assertEquals("user-alice", sessionStore.session?.userId)
+    }
+
+    @Test
+    fun `a sign-out that cannot remove the session fails and keeps the user signed in`() = runTest {
+        val manager = manager()
+        manager.signIn("alice")
+        database.clears = 0
+        sessionStore.clearError = IOException("disk")
+
+        assertTrue(manager.signOut().isLeft())
+
+        assertEquals(SessionState.Active(UserId("user-alice")), manager.state.value)
+        assertEquals(0, database.clears)
+    }
+
+    @Test
+    fun `an expired session signs out even when the session cannot be removed`() = runTest {
+        val manager = manager()
+        manager.signIn("alice")
+        sessionStore.clearError = IOException("disk")
+
+        manager.expire()
+
+        assertEquals(SessionState.SignedOut(expired = true), manager.state.value)
+    }
+
+    @Test
+    fun `no screen of the user is shown while their data is cleared`() = runTest {
+        val manager = manager()
+        manager.signIn("alice")
+        var stateWhileClearing: SessionState? = null
+        database.onClear = { stateWhileClearing = manager.state.value }
+
+        manager.signOut()
+
+        assertEquals(SessionState.Ending, stateWhileClearing)
     }
 
     @Test
@@ -181,11 +236,14 @@ class SessionManagerImplTest {
         launch { manager.signOut() }
         val signIn = launch { manager.signIn("bob") }
         runCurrent()
-        assertEquals(SessionState.Active(UserId("user-alice")), manager.state.value)
-        assertTrue(signIn.isActive)
-
+        // Read before asserting: a failed assert would leave the non-cancellable sign-out waiting on the gate.
+        val stateWhileClearing = manager.state.value
+        val signInWaiting = signIn.isActive
         database.gate?.complete(Unit)
         signIn.join()
+
+        assertEquals(SessionState.Ending, stateWhileClearing)
+        assertTrue(signInWaiting)
         assertEquals(SessionState.Active(UserId("user-bob")), manager.state.value)
     }
 }
@@ -194,15 +252,25 @@ private class InMemorySessionStore : SessionStore {
     var session: StoredSession? = null
     var dataOwner: String? = null
 
-    override suspend fun readSession() = session
+    var readError: Throwable? = null
+    var clearError: Throwable? = null
+
+    override suspend fun readSession(): StoredSession? {
+        readError?.let { throw it }
+        return session
+    }
 
     override suspend fun saveSession(session: StoredSession) {
         this.session = session
     }
 
-    override suspend fun clearSession(forgetDataOwner: Boolean) {
+    override suspend fun clearSession() {
+        clearError?.let { throw it }
         session = null
-        if (forgetDataOwner) dataOwner = null
+    }
+
+    override suspend fun clearDataOwner() {
+        dataOwner = null
     }
 
     override suspend fun readDataOwner() = dataOwner
@@ -216,8 +284,10 @@ private class RecordingUserDataStore : UserDataStore {
     var clears = 0
     var failing = false
     var gate: CompletableDeferred<Unit>? = null
+    var onClear: () -> Unit = {}
 
     override suspend fun clearUserData() {
+        onClear()
         gate?.await()
         if (failing) throw IOException("disk")
         clears++

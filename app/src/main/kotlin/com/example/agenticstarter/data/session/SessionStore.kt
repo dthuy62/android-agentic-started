@@ -27,12 +27,13 @@ interface SessionStore {
 
     suspend fun saveSession(session: StoredSession)
 
-    /** Removes the session, and the data owner when [forgetDataOwner], in one write: both or neither. */
-    suspend fun clearSession(forgetDataOwner: Boolean)
+    suspend fun clearSession()
 
     suspend fun readDataOwner(): String?
 
     suspend fun writeDataOwner(userId: String)
+
+    suspend fun clearDataOwner()
 }
 
 @Qualifier
@@ -41,7 +42,7 @@ annotation class SessionPreferences
 
 /**
  * The session is encrypted with a key kept in the Android Keystore (Tink). A session that cannot be decrypted, such
- * as after a restore to another device, throws: SessionManager then treats the user as signed out.
+ * as after a restore to another device, throws: SessionManager then removes it and treats the user as signed out.
  */
 class EncryptedSessionStore @Inject constructor(
     @param:SessionPreferences private val preferences: DataStore<Preferences>,
@@ -60,17 +61,18 @@ class EncryptedSessionStore @Inject constructor(
         preferences.edit { it[SESSION] = encoded }
     }
 
-    override suspend fun clearSession(forgetDataOwner: Boolean) {
-        preferences.edit {
-            it.remove(SESSION)
-            if (forgetDataOwner) it.remove(DATA_OWNER)
-        }
+    override suspend fun clearSession() {
+        preferences.edit { it.remove(SESSION) }
     }
 
     override suspend fun readDataOwner(): String? = preferences.data.first()[DATA_OWNER]
 
     override suspend fun writeDataOwner(userId: String) {
         preferences.edit { it[DATA_OWNER] = userId }
+    }
+
+    override suspend fun clearDataOwner() {
+        preferences.edit { it.remove(DATA_OWNER) }
     }
 
     private companion object {

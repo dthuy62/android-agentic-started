@@ -26,12 +26,18 @@ design to Kotlin and uses what the platform adds.
 - **Work is cancelled with the session.** Work for the user that outlives a screen runs in `@UserScope`, whose
   children the manager cancels and joins before clearing. A Konsist test keeps `@ApplicationScope` out of
   `data/repository`.
-- **One lock, not cancellable.** Sign-in and sign-out run under one `Mutex`, so a sign-in waits for a sign-out still
-  clearing; clearing runs `NonCancellable`, so leaving the screen cannot leave half a user's data.
+- **One lock, not cancellable.** Sign-in and sign-out run under one `Mutex`, after the stored session is restored, so
+  a sign-in waits for a sign-out still clearing; clearing runs `NonCancellable`, so leaving the screen cannot leave
+  half a user's data.
+- **Sign-out order.** The stored session is removed first. If that fails, `signOut()` returns the error and the user
+  stays signed in, because the next launch would otherwise sign them back in; `expire()` goes on, since the token is
+  already refused. Then the state becomes `Ending`, which shows nothing of the user, so no screen writes their data
+  while it is cleared; then the stores are cleared and the state becomes `SignedOut`.
 - **Screens follow the session.** `MainActivity` builds the navigation inside `key(userId)`: a session change drops
   the whole back stack and clears every screen's ViewModel. Nothing navigates on sign-in or sign-out.
-- **Session at rest.** The session is encrypted with Tink, its key in the Android Keystore. One that cannot be
-  decrypted reads as signed out. `android:allowBackup="false"` keeps user data out of device backups.
+- **Session at rest.** The session is encrypted with Tink, its key in the Android Keystore. One that can never be
+  read again (`SessionError.Unreadable`: key lost, bytes not a session) is removed and reads as signed out; a disk
+  error keeps it for the next launch. `android:allowBackup="false"` keeps user data out of device backups.
 
 Rejected: a Hilt custom `@UserScoped` component (the compiler would stop singletons from holding user objects, but
 ViewModels cannot be injected from a custom component, so every screen would reach it through entry points); one

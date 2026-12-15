@@ -34,7 +34,8 @@ class MainActivity : ComponentActivity() {
             AppTheme(darkTheme = dark) {
                 when (val session = sessionState) {
                     // Reading the stored session takes a moment at start; show nothing rather than the wrong screen.
-                    SessionState.Loading -> Unit
+                    // Ending: the user's data is being cleared; show nothing of theirs meanwhile.
+                    SessionState.Loading, SessionState.Ending -> Unit
                     // A new key per user: the old navigation leaves composition and every screen's ViewModel is
                     // cleared, so nothing shown for one user survives into the next session.
                     is SessionState.Active -> key(session.userId) { AppNavigation(signedIn = true) }

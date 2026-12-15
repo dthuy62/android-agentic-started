@@ -14,9 +14,15 @@ interface SessionManager {
 
     suspend fun signIn(username: String): Either<DataSourceError, Unit>
 
-    /** The user asked to sign out. */
-    suspend fun signOut()
+    /**
+     * The user asked to sign out. Fails, and the user stays signed in, only when the stored session cannot be
+     * removed: reporting a sign-out that the next launch would undo would be worse.
+     */
+    suspend fun signOut(): Either<DataSourceError, Unit>
 
-    /** The session ended without the user asking, such as a refused token refresh. */
+    /**
+     * The session ended without the user asking, such as a refused token refresh. Always signs out: the token is
+     * already refused, so a copy left behind by a failed write only expires again at the next launch.
+     */
     suspend fun expire()
 }

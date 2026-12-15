@@ -43,9 +43,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.setThemeMode(mode).onLeft { error.value = it } }
     }
 
-    /** The app leaves the signed-in screens when the session changes; this screen does not navigate. */
+    /** The app leaves the signed-in screens when the session changes; this screen only shows a failure. */
     fun signOut() {
-        viewModelScope.launch { sessionManager.signOut() }
+        viewModelScope.launch { sessionManager.signOut().onLeft { error.value = it } }
     }
 
     /** Debug builds only: what a refused token refresh does. */

@@ -103,9 +103,11 @@ sequenceDiagram
     participant D as UserDataStores
     participant A as MainActivity
     UI->>S: signOut()
+    S->>S: remove the encrypted session (fails: stay signed in, return the error)
+    S-->>A: SessionState.Ending
+    A->>A: drop the user's screens
     S->>U: cancel and join children
     S->>D: clearUserData() each (AppDatabase, ...)
-    S->>S: clear the encrypted session
     S-->>A: SessionState.SignedOut
     A->>A: new navigation, Login
 ```

@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -23,11 +24,9 @@ class EncryptedSessionStoreTest {
 
     private val file by lazy { File(folder.root, "session.preferences_pb") }
 
-    private fun TestScope.store(aead: Aead = newAead()) = EncryptedSessionStore(
-        PreferenceDataStoreFactory.create(scope = backgroundScope) { file },
-        { aead },
-        Json,
-    )
+    private fun TestScope.preferences() = PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
+
+    private fun TestScope.store(aead: Aead = newAead()) = EncryptedSessionStore(preferences(), { aead }, Json)
 
     @Test
     fun `reads back the saved session`() = runTest {
@@ -47,27 +46,28 @@ class EncryptedSessionStoreTest {
     }
 
     @Test
-    fun `clearing can keep the data owner for the next sign-in to clear again`() = runTest {
+    fun `clearing the session keeps the data owner`() = runTest {
         val store = store()
         store.saveSession(StoredSession("user-alice", "secret-token"))
         store.writeDataOwner("user-alice")
 
-        store.clearSession(forgetDataOwner = false)
+        store.clearSession()
 
         assertNull(store.readSession())
         assertEquals("user-alice", store.readDataOwner())
     }
 
     @Test
-    fun `clearing after a full clean-up forgets the data owner`() = runTest {
-        val store = store()
-        store.saveSession(StoredSession("user-alice", "secret-token"))
-        store.writeDataOwner("user-alice")
+    fun `a session saved with another key cannot be read`() = runTest {
+        // One DataStore per file, as in the app; only the key differs.
+        val preferences = preferences()
+        EncryptedSessionStore(preferences, { newAead() }, Json).saveSession(StoredSession("user-alice", "secret-token"))
 
-        store.clearSession(forgetDataOwner = true)
+        val error = runCatching {
+            EncryptedSessionStore(preferences, { newAead() }, Json).readSession()
+        }.exceptionOrNull()
 
-        assertNull(store.readSession())
-        assertNull(store.readDataOwner())
+        assertTrue(SessionErrorMapper.map(error!!) is SessionError.Unreadable)
     }
 
     private fun newAead(): Aead {

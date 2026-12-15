@@ -51,4 +51,16 @@ class SettingsViewModelTest {
 
         assertEquals(SessionState.SignedOut(expired = false), sessions.state.value)
     }
+
+    @Test
+    fun `a failed sign-out keeps the user signed in and shows the error`() = runTest {
+        val sessions = FakeSessionManager(SessionState.Active(UserId("user-a"))).apply { signOutError = storageFull }
+        val vm = SettingsViewModel(FakeSettingsRepository(), sessions)
+        backgroundScope.launch(mainRule.dispatcher) { vm.uiState.collect {} }
+
+        vm.signOut()
+
+        assertEquals(SessionState.Active(UserId("user-a")), sessions.state.value)
+        assertEquals(storageFull, vm.uiState.value.error)
+    }
 }
