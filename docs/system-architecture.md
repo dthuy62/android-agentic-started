@@ -87,6 +87,34 @@ flowchart LR
 Expected failures are values, not exceptions, and `ErrorHandler` is the only code that catches
 ([ADR 10](decisions/0010-typed-errors-with-datasourceerror-and-either.md)). Cancellation is always rethrown.
 
+## Sessions and data scope
+
+Every piece of state has one of three scopes ([ADR 11](decisions/0011-scope-data-by-user-id.md)): *screen* (a
+ViewModel, cleared with its back stack entry), *user* (must not reach the next user) and *app* (the device's, such as
+the theme). `SessionManager` owns sign-in and sign-out. When the user id changes it cancels `@UserScope`, clears
+every `UserDataStore` (bound with `@IntoSet`, checked by Konsist), then emits the new `SessionState`; `MainActivity`
+rebuilds the navigation inside `key(userId)`, which clears every screen's ViewModel.
+
+```mermaid
+sequenceDiagram
+    participant UI as SettingsViewModel
+    participant S as SessionManager
+    participant U as @UserScope
+    participant D as UserDataStores
+    participant A as MainActivity
+    UI->>S: signOut()
+    S->>S: remove the encrypted session (fails: stay signed in, return the error)
+    S-->>A: SessionState.Ending
+    A->>A: drop the user's screens
+    S->>U: cancel and join children
+    S->>D: clearUserData() each (AppDatabase, ...)
+    S-->>A: SessionState.SignedOut
+    A->>A: new navigation, Login
+```
+
+To add user data: put it in `AppDatabase` (cleared with every table), or implement `UserDataStore` and bind it with
+`@Binds @IntoSet`. Work for the user that outlives a screen runs in `@UserScope`.
+
 ## Dependency injection and lifetimes
 
 Hilt wires everything. Interfaces live in `domain/`, implementations in `data/`, all `@Binds` in

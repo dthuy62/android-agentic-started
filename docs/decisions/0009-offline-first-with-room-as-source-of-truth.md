@@ -13,7 +13,7 @@ repositories: the UI reads only the local store, and the network keeps it in syn
 
 - `ChatRepositoryImpl` reads and writes Room only. The UI never waits for the network to show data.
 - After a local write, the repository pushes the whole local snapshot to `ChatNetworkDataSource` in the
-  `@ApplicationScope` scope, so leaving the screen does not cancel it. A failed push is logged; the next write sends
+  `@ApplicationScope` scope (`@UserScope` since [ADR 11](0011-scope-data-by-user-id.md)), so leaving the screen does not cancel it. A failed push is logged; the next write sends
   the snapshot again.
 - `refresh()` restores from the backend only when the device has no messages (a new install). It never overwrites
   local rows, so a sync bug cannot delete history.

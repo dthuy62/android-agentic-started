@@ -1,7 +1,7 @@
 package com.example.agenticstarter.data.repository.impl
 
 import arrow.core.Either
-import com.example.agenticstarter.core.common.ApplicationScope
+import com.example.agenticstarter.core.common.UserScope
 import com.example.agenticstarter.core.common.error.DataSourceError
 import com.example.agenticstarter.data.error.ErrorHandler
 import com.example.agenticstarter.data.error.NetworkErrorMapper
@@ -29,7 +29,7 @@ class ChatRepositoryImpl @Inject constructor(
     private val network: ChatNetworkDataSource,
     private val clock: Clock,
     private val errors: ErrorHandler,
-    @param:ApplicationScope private val appScope: CoroutineScope,
+    @param:UserScope private val userScope: CoroutineScope,
 ) : ChatRepository {
     override fun observeMessages(): Flow<Either<DataSourceError, List<ChatMessage>>> =
         errors.runCatchingStream(dao.observeAll().map { list -> list.map { it.toDomain() } })
@@ -43,10 +43,10 @@ class ChatRepositoryImpl @Inject constructor(
         if (dao.count() == 0) dao.insertAll(network.loadMessages().mapNotNull { it.toEntityOrNull() })
     }
 
-    // Runs in the app scope so leaving the screen does not cancel it. A failed push is retried by the next write,
-    // which sends the whole snapshot again; the local copy is never at risk.
+    // Runs in the user scope so leaving the screen does not cancel it, but a sign-out does. A failed push is retried
+    // by the next write, which sends the whole snapshot again; the local copy is never at risk.
     private fun pushToNetwork() {
-        appScope.launch {
+        userScope.launch {
             errors.runCatching(NetworkErrorMapper) { network.saveMessages(dao.getAll().map { it.toNetwork() }) }
                 .onLeft { Timber.w("Chat sync failed: %s", it.code) }
         }

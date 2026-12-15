@@ -12,8 +12,12 @@ import com.example.agenticstarter.domain.model.ChatRole
 import com.example.agenticstarter.domain.model.ThemeMode
 import com.example.agenticstarter.domain.repository.ChatRepository
 import com.example.agenticstarter.domain.repository.SettingsRepository
+import com.example.agenticstarter.domain.session.SessionManager
+import com.example.agenticstarter.domain.session.SessionState
+import com.example.agenticstarter.domain.session.UserId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.map
 
@@ -51,6 +55,32 @@ class FakeSettingsRepository : SettingsRepository {
         saveError?.let { return it.left() }
         this.mode.value = mode
         return Unit.right()
+    }
+}
+
+/** Signs in instantly as `user-<name>`, like the app's fake gateway, unless [signInError] is set. */
+class FakeSessionManager(initial: SessionState = SessionState.SignedOut()) : SessionManager {
+    private val mutableState = MutableStateFlow(initial)
+    override val state: StateFlow<SessionState> = mutableState
+    var signInError: DataSourceError? = null
+    var signOutError: DataSourceError? = null
+    val signInNames = mutableListOf<String>()
+
+    override suspend fun signIn(username: String): Either<DataSourceError, Unit> {
+        signInNames += username
+        signInError?.let { return it.left() }
+        mutableState.value = SessionState.Active(UserId("user-$username"))
+        return Unit.right()
+    }
+
+    override suspend fun signOut(): Either<DataSourceError, Unit> {
+        signOutError?.let { return it.left() }
+        mutableState.value = SessionState.SignedOut(expired = false)
+        return Unit.right()
+    }
+
+    override suspend fun expire() {
+        mutableState.value = SessionState.SignedOut(expired = true)
     }
 }
 

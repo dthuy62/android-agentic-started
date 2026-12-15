@@ -52,7 +52,8 @@ app uses `FakeChatNetworkDataSource`, an in-memory copy.
    `RetrofitChatNetwork`.
 2. Change the endpoints in `ChatApi` (`data/network/RetrofitChatNetwork.kt`) and the fields of `NetworkChatMessage` to
    match the server. Mapping to and from the Room entity stays in `ChatRepositoryImpl`.
-3. Add headers such as auth tokens with an OkHttp interceptor in `NetworkModule`; never put tokens in `BuildConfig`.
+3. The access token is added by `data/network/AuthInterceptor`; add other headers the same way in `NetworkModule`, and
+   never put tokens in `BuildConfig`.
 4. For a new resource, add a `XNetworkDataSource` interface with a Retrofit and a fake implementation, and keep the
    repository reading from Room.
 

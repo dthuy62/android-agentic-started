@@ -33,7 +33,7 @@ class ChatRepositoryImplTest {
     private val reporter = FakeErrorReporter()
 
     private fun TestScope.repository() =
-        ChatRepositoryImpl(dao, network, clock, ErrorHandler(reporter), appScope = backgroundScope)
+        ChatRepositoryImpl(dao, network, clock, ErrorHandler(reporter), userScope = backgroundScope)
 
     @Test
     fun `append stores locally with the clock time and pushes the snapshot`() = runTest {

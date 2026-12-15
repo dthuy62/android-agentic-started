@@ -19,6 +19,8 @@ Package root = `namespace` in `app/build.gradle.kts`. Layers: `ui/` → `domain/
 - Change the package, applicationId or app name by hand; use the `mobile-app-config` plugin.
 - Put dependency versions anywhere but `gradle/libs.versions.toml`.
 - Mix MVVM-lite and MVI in one screen, or add MVC or MVP.
+- Keep user data where a sign-out does not clear it: it goes in `AppDatabase` or a `UserDataStore` bound `@IntoSet`,
+  and work for the user runs in `@UserScope` (ADR 11).
 
 These fix the direction of dependencies only. How many layers a feature needs is the developer's call; propose the
 lowest level that fits (skill `android-agentic-starter`).
@@ -29,6 +31,7 @@ lowest level that fits (skill `android-agentic-starter`).
 |--------------------------------------------------|-----------------------------------|
 | Write ViewModel, use case, repository or DI code | skill `android-agentic-starter`   |
 | Add a screen                                     | skill `new-feature`               |
+| Sign-in, sign-out, user data, session scope      | `docs/system-architecture.md` (Sessions), ADR 11 |
 | Change Compose UI                                | `.claude/rules/compose-ui.md`     |
 | Write or fix tests                               | `.claude/rules/testing.md`        |
 | Understand the system, onboard, find a recipe    | `docs/README.md`                  |

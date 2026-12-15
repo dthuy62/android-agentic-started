@@ -2,6 +2,7 @@ package com.example.agenticstarter.di
 
 import com.example.agenticstarter.core.common.ApplicationScope
 import com.example.agenticstarter.core.common.DispatcherProvider
+import com.example.agenticstarter.core.common.UserScope
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,5 +28,11 @@ object CoroutinesModule {
     @Singleton
     @ApplicationScope
     fun provideApplicationScope(dispatchers: DispatcherProvider): CoroutineScope =
+        CoroutineScope(SupervisorJob() + dispatchers.default)
+
+    @Provides
+    @Singleton
+    @UserScope
+    fun provideUserScope(dispatchers: DispatcherProvider): CoroutineScope =
         CoroutineScope(SupervisorJob() + dispatchers.default)
 }
