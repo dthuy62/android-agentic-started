@@ -50,36 +50,46 @@ class EncryptedSessionStore @Inject constructor(
     private val aead: dagger.Lazy<Aead>,
     private val json: Json,
 ) : SessionStore {
-    override suspend fun readSession(): StoredSession? = preferences.data.first()[SESSION]?.let { encoded ->
-        val plain = aead.get().decrypt(Base64.getDecoder().decode(encoded), ASSOCIATED_DATA)
-        json.decodeFromString(StoredSession.serializer(), plain.decodeToString())
-    }
+    override suspend fun readSession(): StoredSession? =
+        preferences.data.first()[Keys.ENCRYPTED_SESSION]?.let { encoded ->
+            val plain = aead.get().decrypt(Base64.getDecoder().decode(encoded), SESSION_ENCRYPTION_CONTEXT)
+            json.decodeFromString(StoredSession.serializer(), plain.decodeToString())
+        }
 
     override suspend fun saveSession(session: StoredSession) {
         val plain = json.encodeToString(StoredSession.serializer(), session).encodeToByteArray()
-        val encoded = Base64.getEncoder().encodeToString(aead.get().encrypt(plain, ASSOCIATED_DATA))
-        preferences.edit { it[SESSION] = encoded }
+        val encoded = Base64.getEncoder().encodeToString(aead.get().encrypt(plain, SESSION_ENCRYPTION_CONTEXT))
+        preferences.edit { it[Keys.ENCRYPTED_SESSION] = encoded }
     }
 
     override suspend fun clearSession() {
-        preferences.edit { it.remove(SESSION) }
+        preferences.edit { it.remove(Keys.ENCRYPTED_SESSION) }
     }
 
-    override suspend fun readDataOwner(): String? = preferences.data.first()[DATA_OWNER]
+    override suspend fun readDataOwner(): String? = preferences.data.first()[Keys.DATA_OWNER_USER_ID]
 
     override suspend fun writeDataOwner(userId: String) {
-        preferences.edit { it[DATA_OWNER] = userId }
+        preferences.edit { it[Keys.DATA_OWNER_USER_ID] = userId }
     }
 
     override suspend fun clearDataOwner() {
-        preferences.edit { it.remove(DATA_OWNER) }
+        preferences.edit { it.remove(Keys.DATA_OWNER_USER_ID) }
+    }
+
+    /** The two entries of the session file. Their names are stored on disk: renaming one signs everyone out. */
+    private object Keys {
+        /** The session, encrypted: it holds the access token. */
+        val ENCRYPTED_SESSION = stringPreferencesKey("session")
+
+        /** The id of the user the local data belongs to, in plain text. Outlives the session (see [SessionStore]). */
+        val DATA_OWNER_USER_ID = stringPreferencesKey("data_owner")
     }
 
     private companion object {
-        val SESSION = stringPreferencesKey("session")
-        val DATA_OWNER = stringPreferencesKey("data_owner")
-
-        // Binds the ciphertext to this use, so it cannot be swapped with another value encrypted by the same key.
-        val ASSOCIATED_DATA = "session".encodeToByteArray()
+        /**
+         * AEAD associated data: a label checked on decryption, never stored. A value encrypted with the same key for
+         * another purpose fails to decrypt here, so it cannot be passed off as a session.
+         */
+        val SESSION_ENCRYPTION_CONTEXT = "session".encodeToByteArray()
     }
 }
