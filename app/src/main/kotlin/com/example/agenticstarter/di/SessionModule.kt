@@ -2,22 +2,19 @@ package com.example.agenticstarter.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.agenticstarter.data.network.AuthGateway
 import com.example.agenticstarter.data.network.FakeAuthGateway
 import com.example.agenticstarter.data.session.AppDatabaseUserDataStore
-import com.example.agenticstarter.data.session.EncryptedSessionStore
+import com.example.agenticstarter.data.session.DataStoreSessionStore
 import com.example.agenticstarter.data.session.SessionManagerImpl
 import com.example.agenticstarter.data.session.SessionPreferences
 import com.example.agenticstarter.data.session.SessionStore
 import com.example.agenticstarter.domain.session.SessionManager
 import com.example.agenticstarter.domain.session.UserDataStore
-import com.google.crypto.tink.Aead
-import com.google.crypto.tink.KeyTemplates
-import com.google.crypto.tink.RegistryConfiguration
-import com.google.crypto.tink.aead.AeadConfig
-import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -27,8 +24,12 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
-// One instance per file in the process, as DataStore requires (a test builds a new Hilt graph per test).
-private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session")
+// One instance per file in the process, as DataStore requires (a test builds a new Hilt graph per test). A corrupt
+// file reads as empty: signed out, and with no data owner the next sign-in clears the local data.
+private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "session",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -38,7 +39,7 @@ abstract class SessionModule {
 
     @Binds
     @Singleton
-    abstract fun bindSessionStore(impl: EncryptedSessionStore): SessionStore
+    abstract fun bindSessionStore(impl: DataStoreSessionStore): SessionStore
 
     // shortcut: always the fake; bind a real gateway (selected by BACKEND_URL like the chat network) with the first
     // auth API.
@@ -55,18 +56,5 @@ abstract class SessionModule {
         @SessionPreferences
         fun provideSessionPreferences(@ApplicationContext context: Context): DataStore<Preferences> =
             context.sessionDataStore
-
-        @Provides
-        @Singleton
-        fun provideSessionAead(@ApplicationContext context: Context): Aead {
-            AeadConfig.register()
-            return AndroidKeysetManager.Builder()
-                .withSharedPref(context, "session_keyset", "session_keyset_prefs")
-                .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
-                .withMasterKeyUri("android-keystore://session_master_key")
-                .build()
-                .keysetHandle
-                .getPrimitive(RegistryConfiguration.get(), Aead::class.java)
-        }
     }
 }

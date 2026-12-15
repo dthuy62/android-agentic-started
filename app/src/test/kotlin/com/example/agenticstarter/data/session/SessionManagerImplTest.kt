@@ -8,7 +8,6 @@ import com.example.agenticstarter.domain.session.UserDataStore
 import com.example.agenticstarter.domain.session.UserId
 import com.example.agenticstarter.testing.FakeErrorReporter
 import java.io.IOException
-import java.security.GeneralSecurityException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -64,15 +63,6 @@ class SessionManagerImplTest {
         assertEquals(SessionState.SignedOut(expired = false), manager.state.value)
         assertNull(sessionStore.session)
         assertEquals(1, database.clears)
-    }
-
-    @Test
-    fun `a session that can never be read is removed`() = runTest {
-        sessionStore.session = StoredSession("user-alice", "token")
-        sessionStore.readError = GeneralSecurityException("key lost")
-
-        assertEquals(SessionState.SignedOut(), manager().state.value)
-        assertNull(sessionStore.session)
     }
 
     @Test

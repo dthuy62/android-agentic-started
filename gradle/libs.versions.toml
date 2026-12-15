@@ -24,7 +24,6 @@ androidxTestRunner = "1.7.0"
 robolectric = "4.18.1"
 roborazzi = "1.82.0"
 konsist = "0.18.1"
-tink = "1.24.0"
 detekt = "1.23.8"
 ktlint = "14.2.0"
 
@@ -75,7 +74,6 @@ okhttp-logging-interceptor = { module = "com.squareup.okhttp3:logging-intercepto
 arrow-core = { module = "io.arrow-kt:arrow-core", version.ref = "arrow" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 junit = { module = "junit:junit", version.ref = "junit" }
-tink-android = { module = "com.google.crypto.tink:tink-android", version.ref = "tink" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestExt" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }

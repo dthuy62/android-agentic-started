@@ -17,7 +17,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** End to end on a device: real Activity, Hilt graph, Room, the encrypted session store and Navigation 3. */
+/** End to end on a device: real Activity, Hilt graph, Room, the session store and Navigation 3. */
 @OptIn(ExperimentalTestApi::class)
 @HiltAndroidTest
 class NavigationTest {
