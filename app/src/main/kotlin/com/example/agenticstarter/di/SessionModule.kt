@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.agenticstarter.data.network.AuthGateway
 import com.example.agenticstarter.data.network.FakeAuthGateway
-import com.example.agenticstarter.data.session.DatabaseUserData
+import com.example.agenticstarter.data.session.AppDatabaseUserDataStore
 import com.example.agenticstarter.data.session.EncryptedSessionStore
 import com.example.agenticstarter.data.session.SessionManagerImpl
 import com.example.agenticstarter.data.session.SessionPreferences
@@ -48,7 +48,7 @@ abstract class SessionModule {
     // Every UserDataStore is bound here or in its own module with @IntoSet (a Konsist test checks it).
     @Binds
     @IntoSet
-    abstract fun bindDatabaseUserData(impl: DatabaseUserData): UserDataStore
+    abstract fun bindAppDatabaseUserDataStore(impl: AppDatabaseUserDataStore): UserDataStore
 
     companion object {
         @Provides

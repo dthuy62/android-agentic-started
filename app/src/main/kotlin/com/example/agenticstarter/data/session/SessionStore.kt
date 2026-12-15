@@ -14,21 +14,25 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 data class StoredSession(val userId: String, val accessToken: String) {
+    // So a token cannot reach a log by accident.
     override fun toString(): String = "StoredSession(userId=$userId)"
 }
 
-/** The only copy of the session on the device, and the id of the user the local data belongs to. */
+/**
+ * The only copy of the session on the device, and the data owner: the id of the user the local data belongs to. The
+ * owner outlives the session, so a sign-out whose clean-up failed is cleared again by the next user's sign-in.
+ */
 interface SessionStore {
-    suspend fun read(): StoredSession?
+    suspend fun readSession(): StoredSession?
 
-    suspend fun save(session: StoredSession)
+    suspend fun saveSession(session: StoredSession)
 
-    suspend fun clear()
+    /** Removes the session, and the data owner when [forgetDataOwner], in one write: both or neither. */
+    suspend fun clearSession(forgetDataOwner: Boolean)
 
-    /** Kept after sign-out when clearing failed, so the next sign-in of someone else clears again. */
-    suspend fun dataOwner(): String?
+    suspend fun readDataOwner(): String?
 
-    suspend fun setDataOwner(userId: String?)
+    suspend fun writeDataOwner(userId: String)
 }
 
 @Qualifier
@@ -40,30 +44,33 @@ annotation class SessionPreferences
  * as after a restore to another device, throws: SessionManager then treats the user as signed out.
  */
 class EncryptedSessionStore @Inject constructor(
-    @param:SessionPreferences private val store: DataStore<Preferences>,
+    @param:SessionPreferences private val preferences: DataStore<Preferences>,
     // Lazy: building the key touches the Keystore, which must not happen on the main thread.
     private val aead: dagger.Lazy<Aead>,
     private val json: Json,
 ) : SessionStore {
-    override suspend fun read(): StoredSession? = store.data.first()[SESSION]?.let { encoded ->
+    override suspend fun readSession(): StoredSession? = preferences.data.first()[SESSION]?.let { encoded ->
         val plain = aead.get().decrypt(Base64.getDecoder().decode(encoded), ASSOCIATED_DATA)
         json.decodeFromString(StoredSession.serializer(), plain.decodeToString())
     }
 
-    override suspend fun save(session: StoredSession) {
+    override suspend fun saveSession(session: StoredSession) {
         val plain = json.encodeToString(StoredSession.serializer(), session).encodeToByteArray()
         val encoded = Base64.getEncoder().encodeToString(aead.get().encrypt(plain, ASSOCIATED_DATA))
-        store.edit { it[SESSION] = encoded }
+        preferences.edit { it[SESSION] = encoded }
     }
 
-    override suspend fun clear() {
-        store.edit { it.remove(SESSION) }
+    override suspend fun clearSession(forgetDataOwner: Boolean) {
+        preferences.edit {
+            it.remove(SESSION)
+            if (forgetDataOwner) it.remove(DATA_OWNER)
+        }
     }
 
-    override suspend fun dataOwner(): String? = store.data.first()[DATA_OWNER]
+    override suspend fun readDataOwner(): String? = preferences.data.first()[DATA_OWNER]
 
-    override suspend fun setDataOwner(userId: String?) {
-        store.edit { if (userId == null) it.remove(DATA_OWNER) else it[DATA_OWNER] = userId }
+    override suspend fun writeDataOwner(userId: String) {
+        preferences.edit { it[DATA_OWNER] = userId }
     }
 
     private companion object {

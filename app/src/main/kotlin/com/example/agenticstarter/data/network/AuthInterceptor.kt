@@ -11,9 +11,9 @@ import okhttp3.Response
  * shortcut: a 401 does not refresh the token or call SessionManager.expire(); add an okhttp3.Authenticator that
  * refreshes, and expires the session when the refresh is refused, with the first real auth API.
  */
-class AuthInterceptor @Inject constructor(private val sessions: SessionStore) : Interceptor {
+class AuthInterceptor @Inject constructor(private val sessionStore: SessionStore) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        val token = runBlocking { sessions.read() }?.accessToken
+        val token = runBlocking { sessionStore.readSession() }?.accessToken
         val request = chain.request()
         return chain.proceed(
             if (token == null) request else request.newBuilder().header("Authorization", "Bearer $token").build(),

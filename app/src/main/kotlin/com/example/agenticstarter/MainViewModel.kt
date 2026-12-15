@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 
 @HiltViewModel
-class MainViewModel @Inject constructor(settings: SettingsRepository, sessions: SessionManager) : ViewModel() {
-    val session: StateFlow<SessionState> = sessions.state
+class MainViewModel @Inject constructor(settings: SettingsRepository, sessionManager: SessionManager) : ViewModel() {
+    val sessionState: StateFlow<SessionState> = sessionManager.state
 
     val themeMode: StateFlow<ThemeMode> =
         settings.themeMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ThemeMode.System)

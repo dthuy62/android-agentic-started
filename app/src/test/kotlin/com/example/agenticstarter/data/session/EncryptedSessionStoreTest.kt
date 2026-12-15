@@ -2,10 +2,10 @@ package com.example.agenticstarter.data.session
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.google.crypto.tink.Aead
-import com.google.crypto.tink.KeyTemplates
 import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.RegistryConfiguration
 import com.google.crypto.tink.aead.AeadConfig
+import com.google.crypto.tink.aead.PredefinedAeadParameters
 import java.io.File
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -34,33 +34,51 @@ class EncryptedSessionStoreTest {
         val store = store()
         val session = StoredSession("user-alice", "secret-token")
 
-        store.save(session)
+        store.saveSession(session)
 
-        assertEquals(session, store.read())
+        assertEquals(session, store.readSession())
     }
 
     @Test
     fun `never writes the token in plain text`() = runTest {
-        store().save(StoredSession("user-alice", "secret-token"))
+        store().saveSession(StoredSession("user-alice", "secret-token"))
 
         assertFalse("secret-token" in file.readBytes().decodeToString())
     }
 
     @Test
-    fun `clearing removes the session but keeps the data owner`() = runTest {
+    fun `clearing can keep the data owner for the next sign-in to clear again`() = runTest {
         val store = store()
-        store.save(StoredSession("user-alice", "secret-token"))
-        store.setDataOwner("user-alice")
+        store.saveSession(StoredSession("user-alice", "secret-token"))
+        store.writeDataOwner("user-alice")
 
-        store.clear()
+        store.clearSession(forgetDataOwner = false)
 
-        assertNull(store.read())
-        assertEquals("user-alice", store.dataOwner())
+        assertNull(store.readSession())
+        assertEquals("user-alice", store.readDataOwner())
+    }
+
+    @Test
+    fun `clearing after a full clean-up forgets the data owner`() = runTest {
+        val store = store()
+        store.saveSession(StoredSession("user-alice", "secret-token"))
+        store.writeDataOwner("user-alice")
+
+        store.clearSession(forgetDataOwner = true)
+
+        assertNull(store.readSession())
+        assertNull(store.readDataOwner())
     }
 
     private fun newAead(): Aead {
         AeadConfig.register()
-        return KeysetHandle.generateNew(KeyTemplates.get("AES256_GCM"))
+        return KeysetHandle.newBuilder()
+            .addEntry(
+                KeysetHandle.generateEntryFromParameters(
+                    PredefinedAeadParameters.AES256_GCM,
+                ).withRandomId().makePrimary(),
+            )
+            .build()
             .getPrimitive(RegistryConfiguration.get(), Aead::class.java)
     }
 }

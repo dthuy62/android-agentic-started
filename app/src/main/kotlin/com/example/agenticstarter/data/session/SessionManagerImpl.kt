@@ -17,6 +17,7 @@ import com.example.agenticstarter.domain.session.UserId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,76 +30,79 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Every change of session runs under one lock, so a sign-in waits for a sign-out still clearing. Clearing is not
- * cancellable: leaving the screen that asked for it must not leave half of a user's data behind.
+ * Every change of session runs under one lock, after the stored session has been restored, so a sign-in waits for a
+ * sign-out still clearing. Clearing is not cancellable: leaving the screen that asked for it must not leave half of a
+ * user's data behind.
  */
 @Singleton
 class SessionManagerImpl @Inject constructor(
-    private val gateway: AuthGateway,
-    private val store: SessionStore,
+    private val authGateway: AuthGateway,
+    private val sessionStore: SessionStore,
     private val userDataStores: Set<@JvmSuppressWildcards UserDataStore>,
     @param:UserScope private val userScope: CoroutineScope,
-    @param:ApplicationScope appScope: CoroutineScope,
+    @ApplicationScope appScope: CoroutineScope,
     private val errors: ErrorHandler,
 ) : SessionManager {
     private val mutex = Mutex()
     private val mutableState = MutableStateFlow<SessionState>(SessionState.Loading)
     override val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
-    init {
-        appScope.launch { restore() }
-    }
+    // Sign-in and sign-out wait for it: one called before the restore must act on the restored session.
+    private val restoration: Job = appScope.launch { restoreSession() }
 
-    private suspend fun restore() = mutex.withLock {
+    private suspend fun restoreSession() = mutex.withLock {
         // An unreadable session (Keystore key lost) is reported by ErrorHandler and reads as signed out.
-        val session = errors.runCatching { store.read() }.getOrNull()
-        mutableState.value = if (session != null && adoptData(session.userId).isRight()) {
+        val session = errors.runCatching { sessionStore.readSession() }.getOrNull()
+        mutableState.value = if (session != null && ensureLocalDataBelongsTo(session.userId).isRight()) {
             SessionState.Active(UserId(session.userId))
         } else {
             SessionState.SignedOut()
         }
     }
 
-    override suspend fun signIn(username: String): Either<DataSourceError, Unit> = mutex.withLock {
-        either {
-            val session = errors.runCatching(NetworkErrorMapper) { gateway.signIn(username) }.bind()
-            withContext(NonCancellable) {
-                adoptData(session.userId).bind()
-                errors.runCatching { store.save(StoredSession(session.userId, session.accessToken)) }.bind()
-                mutableState.value = SessionState.Active(UserId(session.userId))
+    override suspend fun signIn(username: String): Either<DataSourceError, Unit> {
+        restoration.join()
+        return mutex.withLock {
+            either {
+                val session = errors.runCatching(NetworkErrorMapper) { authGateway.signIn(username) }.bind()
+                withContext(NonCancellable) {
+                    ensureLocalDataBelongsTo(session.userId).bind()
+                    errors.runCatching { sessionStore.saveSession(StoredSession(session.userId, session.accessToken)) }
+                        .bind()
+                    mutableState.value = SessionState.Active(UserId(session.userId))
+                }
             }
         }
     }
 
-    override suspend fun signOut() = end(expired = false)
+    override suspend fun signOut() = endSession(expired = false)
 
-    override suspend fun expire() = end(expired = true)
+    override suspend fun expire() = endSession(expired = true)
 
-    private suspend fun end(expired: Boolean) = withContext(NonCancellable) {
+    private suspend fun endSession(expired: Boolean) = withContext(NonCancellable) {
+        restoration.join()
         mutex.withLock {
             if (mutableState.value !is SessionState.Active) return@withLock
-            val cleared = clearUserData().isRight()
+            val dataCleared = clearUserScope().isRight()
             // A failed clear keeps the owner, so the next sign-in of someone else clears again.
-            errors.runCatching {
-                store.clear()
-                if (cleared) store.setDataOwner(null)
-            }
+            errors.runCatching { sessionStore.clearSession(forgetDataOwner = dataCleared) }
             // Emitted even if clearing failed: the app must still leave the signed-in screens.
             mutableState.value = SessionState.SignedOut(expired)
         }
     }
 
-    /** Local data belongs to one user: clear it unless it is already [userId]'s. */
-    private suspend fun adoptData(userId: String): Either<DataSourceError, Unit> = either {
-        if (errors.runCatching { store.dataOwner() }.bind() == userId) return@either
-        clearUserData().bind()
-        errors.runCatching { store.setDataOwner(userId) }.bind()
+    /** Clears the local data unless it already belongs to [userId], then records [userId] as its owner. */
+    private suspend fun ensureLocalDataBelongsTo(userId: String): Either<DataSourceError, Unit> = either {
+        if (errors.runCatching { sessionStore.readDataOwner() }.bind() == userId) return@either
+        clearUserScope().bind()
+        errors.runCatching { sessionStore.writeDataOwner(userId) }.bind()
     }
 
-    private suspend fun clearUserData(): Either<DataSourceError, Unit> {
-        val job = userScope.coroutineContext.job
-        job.cancelChildren()
-        job.children.forEach { it.join() }
+    /** Cancels the work running for the user, then clears every [UserDataStore]. */
+    private suspend fun clearUserScope(): Either<DataSourceError, Unit> {
+        val userWork = userScope.coroutineContext.job
+        userWork.cancelChildren()
+        userWork.children.forEach { it.join() }
         // Every store runs even if one fails, so one broken store cannot leave the others' data behind.
         val failures = userDataStores.mapNotNull { errors.runCatching { it.clearUserData() }.leftOrNull() }
         return failures.firstOrNull()?.left() ?: Unit.right()

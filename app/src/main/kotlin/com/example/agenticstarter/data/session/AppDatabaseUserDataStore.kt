@@ -5,6 +5,6 @@ import com.example.agenticstarter.domain.session.UserDataStore
 import javax.inject.Inject
 
 /** AppDatabase holds only user data, so every table, including ones added later, is cleared here. */
-class DatabaseUserData @Inject constructor(private val database: AppDatabase) : UserDataStore {
+class AppDatabaseUserDataStore @Inject constructor(private val database: AppDatabase) : UserDataStore {
     override suspend fun clearUserData() = database.clearAllTables()
 }

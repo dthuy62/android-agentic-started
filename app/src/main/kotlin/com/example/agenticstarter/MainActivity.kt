@@ -30,14 +30,14 @@ class MainActivity : ComponentActivity() {
                     ThemeMode.Light -> false
                     ThemeMode.Dark -> true
                 }
-            val session by viewModel.session.collectAsStateWithLifecycle()
+            val sessionState by viewModel.sessionState.collectAsStateWithLifecycle()
             AppTheme(darkTheme = dark) {
-                when (val current = session) {
+                when (val session = sessionState) {
                     // Reading the stored session takes a moment at start; show nothing rather than the wrong screen.
                     SessionState.Loading -> Unit
                     // A new key per user: the old navigation leaves composition and every screen's ViewModel is
                     // cleared, so nothing shown for one user survives into the next session.
-                    is SessionState.Active -> key(current.userId) { AppNavigation(signedIn = true) }
+                    is SessionState.Active -> key(session.userId) { AppNavigation(signedIn = true) }
                     is SessionState.SignedOut -> key(null) { AppNavigation(signedIn = false) }
                 }
             }

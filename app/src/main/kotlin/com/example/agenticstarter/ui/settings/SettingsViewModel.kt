@@ -31,7 +31,7 @@ data class SettingsUiState(
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
-    private val sessions: SessionManager,
+    private val sessionManager: SessionManager,
 ) : ViewModel() {
     private val error = MutableStateFlow<DataSourceError?>(null)
 
@@ -45,12 +45,12 @@ class SettingsViewModel @Inject constructor(
 
     /** The app leaves the signed-in screens when the session changes; this screen does not navigate. */
     fun signOut() {
-        viewModelScope.launch { sessions.signOut() }
+        viewModelScope.launch { sessionManager.signOut() }
     }
 
     /** Debug builds only: what a refused token refresh does. */
     fun expireSession() {
-        viewModelScope.launch { sessions.expire() }
+        viewModelScope.launch { sessionManager.expire() }
     }
 
     fun onErrorShown() {

@@ -27,9 +27,9 @@ data class LoginUiState(
 
 /** MVVM-lite. A successful sign-in changes the session, and the app replaces this screen; nothing to do here. */
 @HiltViewModel
-class LoginViewModel @Inject constructor(private val sessions: SessionManager) : ViewModel() {
+class LoginViewModel @Inject constructor(private val sessionManager: SessionManager) : ViewModel() {
     private val state = MutableStateFlow(
-        LoginUiState(sessionExpired = (sessions.state.value as? SessionState.SignedOut)?.expired == true),
+        LoginUiState(sessionExpired = (sessionManager.state.value as? SessionState.SignedOut)?.expired == true),
     )
     val uiState: StateFlow<LoginUiState> = state.asStateFlow()
 
@@ -42,7 +42,7 @@ class LoginViewModel @Inject constructor(private val sessions: SessionManager) :
         if (!current.canSignIn) return
         state.update { it.copy(signingIn = true, error = null, sessionExpired = false) }
         viewModelScope.launch {
-            sessions.signIn(current.username.trim()).onLeft { error ->
+            sessionManager.signIn(current.username.trim()).onLeft { error ->
                 state.update { it.copy(signingIn = false, error = error) }
             }
         }

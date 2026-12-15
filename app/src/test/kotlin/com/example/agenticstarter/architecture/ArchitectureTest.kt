@@ -57,7 +57,7 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `every UserDataStore is cleared on sign-out`() {
+    fun `every UserDataStore is bound into the set SessionManager clears`() {
         // SessionManager clears only the stores bound into its set; one that is not bound keeps a user's data.
         val stores = Konsist.scopeFromProduction().classes()
             .filter { cls -> cls.parents().any { it.name == "UserDataStore" } }

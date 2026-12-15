@@ -10,6 +10,7 @@ import com.example.agenticstarter.testing.FakeErrorReporter
 import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -22,28 +23,46 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SessionManagerImplTest {
-    private val store = FakeSessionStore()
-    private val database = RecordingStore()
-    private val cache = RecordingStore()
-    private val gateway = FakeGateway()
+    private val sessionStore = InMemorySessionStore()
+    private val database = RecordingUserDataStore()
+    private val cache = RecordingUserDataStore()
+    private val gateway = ScriptedAuthGateway()
 
-    private fun TestScope.manager(stores: Set<UserDataStore> = setOf(database, cache)): SessionManagerImpl {
+    private fun TestScope.manager(
+        stores: Set<UserDataStore> = setOf(database, cache),
+        restored: Boolean = true,
+    ): SessionManagerImpl {
         val userScope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
         this@SessionManagerImplTest.userScope = userScope
-        return SessionManagerImpl(gateway, store, stores, userScope, backgroundScope, ErrorHandler(FakeErrorReporter()))
-            .also { runCurrent() }
+        val errors = ErrorHandler(FakeErrorReporter())
+        return SessionManagerImpl(gateway, sessionStore, stores, userScope, backgroundScope, errors)
+            .also { if (restored) runCurrent() }
     }
 
     private lateinit var userScope: CoroutineScope
 
     @Test
     fun `restores the stored session at start`() = runTest {
-        store.session = StoredSession("user-alice", "token")
-        store.owner = "user-alice"
+        sessionStore.session = StoredSession("user-alice", "token")
+        sessionStore.dataOwner = "user-alice"
 
         assertEquals(SessionState.Active(UserId("user-alice")), manager().state.value)
         assertEquals(0, database.clears)
+    }
+
+    @Test
+    fun `a sign-out asked for before the restore ends the restored session`() = runTest {
+        sessionStore.session = StoredSession("user-alice", "token")
+        sessionStore.dataOwner = "user-alice"
+        val manager = manager(restored = false)
+
+        manager.signOut()
+
+        assertEquals(SessionState.SignedOut(expired = false), manager.state.value)
+        assertNull(sessionStore.session)
+        assertEquals(1, database.clears)
     }
 
     @Test
@@ -58,8 +77,8 @@ class SessionManagerImplTest {
         assertTrue(manager.signIn("alice").isRight())
 
         assertEquals(SessionState.Active(UserId("user-alice")), manager.state.value)
-        assertEquals("user-alice", store.session?.userId)
-        assertEquals("user-alice", store.owner)
+        assertEquals("user-alice", sessionStore.session?.userId)
+        assertEquals("user-alice", sessionStore.dataOwner)
     }
 
     @Test
@@ -74,8 +93,8 @@ class SessionManagerImplTest {
         assertEquals(SessionState.SignedOut(expired = false), manager.state.value)
         assertEquals(1, database.clears)
         assertEquals(1, cache.clears)
-        assertNull(store.session)
-        assertNull(store.owner)
+        assertNull(sessionStore.session)
+        assertNull(sessionStore.dataOwner)
     }
 
     @Test
@@ -92,7 +111,7 @@ class SessionManagerImplTest {
 
     @Test
     fun `signing in as the user who owns the data keeps it`() = runTest {
-        store.owner = "user-alice"
+        sessionStore.dataOwner = "user-alice"
         val manager = manager()
 
         manager.signIn("alice")
@@ -102,13 +121,13 @@ class SessionManagerImplTest {
 
     @Test
     fun `signing in as someone else clears the previous user's data`() = runTest {
-        store.owner = "user-alice"
+        sessionStore.dataOwner = "user-alice"
         val manager = manager()
 
         manager.signIn("bob")
 
         assertEquals(1, database.clears)
-        assertEquals("user-bob", store.owner)
+        assertEquals("user-bob", sessionStore.dataOwner)
     }
 
     @Test
@@ -122,7 +141,7 @@ class SessionManagerImplTest {
 
         assertEquals(SessionState.SignedOut(expired = false), manager.state.value)
         assertEquals(1, database.clears)
-        assertEquals("user-alice", store.owner)
+        assertEquals("user-alice", sessionStore.dataOwner)
 
         cache.failing = false
         manager.signIn("bob")
@@ -143,7 +162,7 @@ class SessionManagerImplTest {
 
     @Test
     fun `a failed sign-in stays signed out and keeps the local data`() = runTest {
-        store.owner = "user-alice"
+        sessionStore.dataOwner = "user-alice"
         gateway.failing = true
         val manager = manager()
 
@@ -171,28 +190,29 @@ class SessionManagerImplTest {
     }
 }
 
-private class FakeSessionStore : SessionStore {
+private class InMemorySessionStore : SessionStore {
     var session: StoredSession? = null
-    var owner: String? = null
+    var dataOwner: String? = null
 
-    override suspend fun read() = session
+    override suspend fun readSession() = session
 
-    override suspend fun save(session: StoredSession) {
+    override suspend fun saveSession(session: StoredSession) {
         this.session = session
     }
 
-    override suspend fun clear() {
+    override suspend fun clearSession(forgetDataOwner: Boolean) {
         session = null
+        if (forgetDataOwner) dataOwner = null
     }
 
-    override suspend fun dataOwner() = owner
+    override suspend fun readDataOwner() = dataOwner
 
-    override suspend fun setDataOwner(userId: String?) {
-        owner = userId
+    override suspend fun writeDataOwner(userId: String) {
+        dataOwner = userId
     }
 }
 
-private class RecordingStore : UserDataStore {
+private class RecordingUserDataStore : UserDataStore {
     var clears = 0
     var failing = false
     var gate: CompletableDeferred<Unit>? = null
@@ -204,7 +224,7 @@ private class RecordingStore : UserDataStore {
     }
 }
 
-private class FakeGateway : AuthGateway {
+private class ScriptedAuthGateway : AuthGateway {
     var failing = false
 
     override suspend fun signIn(username: String): NetworkSession {

@@ -11,20 +11,20 @@ import kotlinx.coroutines.delay
  * shortcut: data lives only for the process; set `backendUrl` to sync with a real server.
  */
 @Singleton
-class FakeChatNetworkDataSource @Inject constructor(private val sessions: SessionStore) : ChatNetworkDataSource {
+class FakeChatNetworkDataSource @Inject constructor(private val sessionStore: SessionStore) : ChatNetworkDataSource {
     private val messagesByUser = mutableMapOf<String?, List<NetworkChatMessage>>()
 
     override suspend fun loadMessages(): List<NetworkChatMessage> {
         delay(LATENCY_MS)
-        return messagesByUser[currentUser()].orEmpty()
+        return messagesByUser[currentUserId()].orEmpty()
     }
 
     override suspend fun saveMessages(messages: List<NetworkChatMessage>) {
         delay(LATENCY_MS)
-        messagesByUser[currentUser()] = messages
+        messagesByUser[currentUserId()] = messages
     }
 
-    private suspend fun currentUser() = sessions.read()?.userId
+    private suspend fun currentUserId() = sessionStore.readSession()?.userId
 
     private companion object {
         const val LATENCY_MS = 300L
