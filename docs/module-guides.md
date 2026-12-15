@@ -42,6 +42,21 @@ Logic or a repository used by two features goes in `core:domain` (ports and use 
 `core:data`. Shared UI goes in `core:ui` or `core:designsystem`. Features never depend on each other's `impl`. If one
 must open the other, it calls the `navigateToX()` function from the other's `api` module.
 
+## Take payments
+
+`feature/payment` is a shared flow other mini-apps open with `navigateToPayment(orderId)`; `feature/shop` is the
+sample caller. Only the order id travels: the amount comes from the server, and card details stay in the provider's
+SDK.
+
+1. Implement `PaymentGateway` (`core/network/.../payment/`) with your backend and the provider's SDK, and provide it
+   in `NetworkModule` instead of `FakePaymentGateway`. Keep provider keys out of git (per-flavor `BuildConfig` from
+   `~/.gradle/gradle.properties` or CI secrets).
+2. Map the provider's decline codes in `PaymentErrorMapper` (`core:data`) to `PaymentError`; payment's screen gives
+   each one a text.
+3. In the caller, after `PaymentResult.Paid`, fetch the order's status from your server before you deliver anything.
+4. Digital goods sold inside the app (premium, coins) must use Google Play Billing instead: add a `:feature:billing` pair
+   (paywall) and keep entitlements (`isPremium`) in `core:domain`/`core:data`, since many features read them.
+
 ## Swap the AI engine
 
 1. Implement the `ChatEngine` port (`core:domain`) in `core/data`'s `engine` package, for example `GeminiChatEngine`. It

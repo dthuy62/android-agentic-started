@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shop_title">Shop</string>
+    <string name="shop_back">Back</string>
+    <string name="shop_product">Sticker pack</string>
+    <string name="shop_product_detail">40 stickers for your chats. The price is confirmed at checkout.</string>
+    <string name="shop_buy">Buy</string>
+    <string name="shop_status_paid">Paid. Your stickers are ready.</string>
+    <string name="shop_status_cancelled">Payment cancelled.</string>
+</resources>

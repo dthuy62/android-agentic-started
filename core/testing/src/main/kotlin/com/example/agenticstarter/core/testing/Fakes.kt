@@ -7,9 +7,13 @@ import com.example.agenticstarter.core.common.error.CoreError
 import com.example.agenticstarter.core.common.error.DataSourceError
 import com.example.agenticstarter.core.domain.engine.ChatEngine
 import com.example.agenticstarter.core.domain.repository.ChatRepository
+import com.example.agenticstarter.core.domain.repository.PaymentRepository
 import com.example.agenticstarter.core.domain.repository.SettingsRepository
 import com.example.agenticstarter.core.model.ChatMessage
 import com.example.agenticstarter.core.model.ChatRole
+import com.example.agenticstarter.core.model.Checkout
+import com.example.agenticstarter.core.model.PaymentMethod
+import com.example.agenticstarter.core.model.PaymentReceipt
 import com.example.agenticstarter.core.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +55,18 @@ class FakeSettingsRepository : SettingsRepository {
         this.mode.value = mode
         return Unit.right()
     }
+}
+
+class FakePaymentRepository : PaymentRepository {
+    var amountMinor = 49_000L
+    var checkoutError: DataSourceError? = null
+    var payError: DataSourceError? = null
+
+    override suspend fun checkout(orderId: String): Either<DataSourceError, Checkout> = checkoutError?.left()
+        ?: Checkout(orderId, amountMinor, "VND", listOf(PaymentMethod.Card, PaymentMethod.EWallet)).right()
+
+    override suspend fun pay(orderId: String, method: PaymentMethod): Either<DataSourceError, PaymentReceipt> =
+        payError?.left() ?: PaymentReceipt(orderId, "txn-$orderId").right()
 }
 
 val storageFull = CoreError.StorageFull()

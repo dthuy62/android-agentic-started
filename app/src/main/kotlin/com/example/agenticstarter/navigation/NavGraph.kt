@@ -11,7 +11,9 @@ import com.example.agenticstarter.core.navigation.Navigator
 import com.example.agenticstarter.feature.chat.impl.chatEntry
 import com.example.agenticstarter.feature.home.api.HomeRoute
 import com.example.agenticstarter.feature.home.impl.homeEntry
+import com.example.agenticstarter.feature.payment.impl.paymentEntry
 import com.example.agenticstarter.feature.settings.impl.settingsEntry
+import com.example.agenticstarter.feature.shop.impl.shopEntry
 
 /**
  * The only place that knows every feature's impl module: each feature registers its screens with an `xEntry`
@@ -31,9 +33,11 @@ fun AppNavigation() {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
+            shopEntry(navigator)
             homeEntry(navigator)
             chatEntry(navigator)
             settingsEntry(navigator)
+            paymentEntry(navigator)
         },
     )
 }

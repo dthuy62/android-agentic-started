@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payment_title">Payment</string>
+    <string name="payment_close">Cancel payment</string>
+    <string name="payment_amount">Amount to pay</string>
+    <string name="payment_method">Pay with</string>
+    <string name="payment_method_card">Card</string>
+    <string name="payment_method_ewallet">E-wallet</string>
+    <string name="payment_pay">Pay %1$s</string>
+    <string name="payment_retry">Try again</string>
+    <string name="payment_error_declined">The payment was declined. Try another method.</string>
+    <string name="payment_error_insufficient_funds">Not enough money in this account. Try another method.</string>
+</resources>

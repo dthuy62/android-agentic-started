@@ -120,6 +120,11 @@ Each feature `impl` has an `XEntry.kt` that registers its screen.
 - Home is a launcher. A mini-app's `impl` puts a tile on it with a Hilt `@IntoSet` provider of `MiniApp` (`core:ui`:
   title, icon, route, order), as `ChatMiniAppModule` does. Home lists every tile it is given and depends on no other
   feature, so adding a mini-app never edits Home. A screen that belongs to another mini-app provides no tile.
+- A screen that hands something back (payment, a picker) puts its result type in its `api` module and sends it with
+  `NavigationResults.send()` (`core:navigation`) before it closes. The opener's ViewModel collects
+  `results<PaymentResult>()` from `init`, since it stays alive under the opened screen, and filters by its own request
+  id. See `feature/shop` and `feature/payment`. Results are not kept across process death, so the opener re-checks the
+  server.
 - Screens take navigation as callbacks (`onOpenSettings`, `onBack`), and the entry wires them to the `Navigator`.
 - Two entry decorators (saved-state holder, then ViewModel store) scope `hiltViewModel()` to the back stack entry, so it
   is cleared on pop.

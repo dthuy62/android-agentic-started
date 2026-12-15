@@ -15,7 +15,9 @@ description: Use when adding a new screen, feature or mini-app to this Android s
      icon and order. Delete the file when the screen is part of another mini-app rather than a mini-app of its own.
 2. Then run `./gradlew ktlintFormat`.
 3. To open it from another feature, add `implementation(projects.feature.<name>.api)` to that feature's
-   `build.gradle.kts` and call `navigator.navigateTo<Name>()`. Never depend on another feature's `impl`.
+   `build.gradle.kts` and call `navigator.navigateTo<Name>()`. Never depend on another feature's `impl`. When the
+   opened screen hands something back, put the result type in its `api`, send it with `NavigationResults`, and collect
+   it in the opener's ViewModel (copy `feature/shop` and `feature/payment`).
 4. Keep MVVM-lite unless the MVI rule in skill `android-agentic-starter` applies. Pick the lowest structure level that
    fits (see "How much structure" there): inject a `core:domain` repository interface directly, with no use case or
    mapper, when that is enough. Logic shared with another feature goes in `core:domain`, not in either feature.

@@ -4,6 +4,8 @@ import com.example.agenticstarter.core.network.BuildConfig
 import com.example.agenticstarter.core.network.ChatNetworkDataSource
 import com.example.agenticstarter.core.network.FakeChatNetworkDataSource
 import com.example.agenticstarter.core.network.RetrofitChatNetwork
+import com.example.agenticstarter.core.network.payment.FakePaymentGateway
+import com.example.agenticstarter.core.network.payment.PaymentGateway
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,4 +50,8 @@ object NetworkModule {
         retrofit: Provider<RetrofitChatNetwork>,
         fake: Provider<FakeChatNetworkDataSource>,
     ): ChatNetworkDataSource = if (BuildConfig.BACKEND_URL.isBlank()) fake.get() else retrofit.get()
+
+    /** shortcut: always the fake; bind your provider's gateway here when the backend has payment endpoints. */
+    @Provides
+    fun providePaymentGateway(fake: FakePaymentGateway): PaymentGateway = fake
 }
