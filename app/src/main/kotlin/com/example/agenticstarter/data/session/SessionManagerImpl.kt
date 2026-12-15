@@ -51,10 +51,8 @@ class SessionManagerImpl @Inject constructor(
     private val restoration: Job = appScope.launch { restoreSession() }
 
     private suspend fun restoreSession() = mutex.withLock {
-        val session = errors.runCatching(SessionErrorMapper) { sessionStore.readSession() }
-            // One that can never be read (Keystore key lost) is removed; a disk error keeps it for the next launch.
-            .onLeft { if (it is SessionError.Unreadable) errors.runCatching { sessionStore.clearSession() } }
-            .getOrNull()
+        // A disk error reads as signed out and keeps the session for the next launch.
+        val session = errors.runCatching { sessionStore.readSession() }.getOrNull()
         mutableState.value = if (session != null && ensureLocalDataBelongsTo(session.userId).isRight()) {
             SessionState.Active(UserId(session.userId))
         } else {

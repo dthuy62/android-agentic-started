@@ -13,7 +13,7 @@ done with `mobile-app-config`.
 | `domain/repository`, `domain/engine`  | interfaces (ports)                                    | implementations                        |
 | `domain/usecase`                      | logic that is real or reused                          | pass-through wrappers                  |
 | `domain/session`                      | `SessionManager`, `SessionState`, `UserDataStore`     | implementations                        |
-| `data/session`                        | `SessionManagerImpl`, encrypted `SessionStore`, `AppDatabaseUserDataStore` | UI types                  |
+| `data/session`                        | `SessionManagerImpl`, `SessionStore`, `AppDatabaseUserDataStore` | UI types                  |
 | `data/local`, `data/preferences`      | Room, DataStore                                       | domain rules                           |
 | `data/network`                        | network data sources and their wire models (Retrofit, fake) | domain rules                     |
 | `data/repository/impl`, `data/engine` | port implementations, mappers                         | UI types                               |

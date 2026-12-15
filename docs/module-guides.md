@@ -57,6 +57,26 @@ app uses `FakeChatNetworkDataSource`, an in-memory copy.
 4. For a new resource, add a `XNetworkDataSource` interface with a Retrofit and a fake implementation, and keep the
    repository reading from Room.
 
+## Encrypt the session
+
+The session is stored unencrypted in app-private DataStore ([ADR 12](decisions/0012-keep-the-session-unencrypted-and-encrypt-on-demand.md)).
+Encrypt it when the app must meet OWASP MASVS-L2 (finance, health, enterprise), holds long-lived high-value tokens, or
+an audit asks for it.
+
+1. Add `com.google.crypto.tink:tink-android` to `gradle/libs.versions.toml`, and provide an `Aead` in `di/SessionModule`
+   from `AndroidKeysetManager` (keyset in its own shared preferences, master key `android-keystore://...`). Build it
+   lazily (`dagger.Lazy<Aead>`): it touches the Keystore, which must not run on the main thread.
+2. Write `EncryptedSessionStore : SessionStore` and bind it instead of `DataStoreSessionStore`. Encrypt the session
+   (user id and token as one value) with associated data such as `"session.v1"`, and keep the data owner in plain text:
+   it must stay readable when the key is lost.
+3. Migrate: when `readSession()` finds the plain `user_id` and `access_token` and no encrypted value, write the
+   encrypted value and remove the plain keys in one `edit`.
+4. A lost key (`GeneralSecurityException` on decrypt, such as after a Keystore reset): remove the session and read it
+   as signed out, keeping the data owner, so the same user signing in again keeps their data. Map it to its own
+   `DataSourceError` so `SessionManagerImpl.restoreSession` can tell it from a disk error, which must keep the session.
+5. Guest mode or any identity that exists only on the device: do not encrypt that id. A lost key would lose the guest
+   and their data for good; encrypt only the tokens.
+
 ## Change the database
 
 The app uses Room 3 (`androidx.room3`, [ADR 6](decisions/0006-use-room-3.md)).

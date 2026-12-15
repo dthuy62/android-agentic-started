@@ -35,9 +35,8 @@ design to Kotlin and uses what the platform adds.
   while it is cleared; then the stores are cleared and the state becomes `SignedOut`.
 - **Screens follow the session.** `MainActivity` builds the navigation inside `key(userId)`: a session change drops
   the whole back stack and clears every screen's ViewModel. Nothing navigates on sign-in or sign-out.
-- **Session at rest.** The session is encrypted with Tink, its key in the Android Keystore. One that can never be
-  read again (`SessionError.Unreadable`: key lost, bytes not a session) is removed and reads as signed out; a disk
-  error keeps it for the next launch. `android:allowBackup="false"` keeps user data out of device backups.
+- **Session at rest.** Amended by [ADR 12](0012-keep-the-session-unencrypted-and-encrypt-on-demand.md): the session
+  is kept in app-private storage, not encrypted, and no file leaves the device through backup or device transfer.
 
 Rejected: a Hilt custom `@UserScoped` component (the compiler would stop singletons from holding user objects, but
 ViewModels cannot be injected from a custom component, so every screen would reach it through entry points); one

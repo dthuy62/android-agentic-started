@@ -25,7 +25,7 @@
 - [x] Compose UI tests and Roborazzi screenshot tests on the JVM; `androidTest` with `HiltTestRunner`
 - [x] Content width capped on large screens (`ui/theme/ContentWidth.kt`)
 - [x] Typed errors: `DataSourceError` + Arrow `Either`, one `ErrorHandler`, mapper chain, error texts in `ui/error` (ADR 10)
-- [x] Session scoped by user id: sign-in (fake gateway), encrypted session, user data cleared on user change (ADR 11)
+- [x] Session scoped by user id: sign-in (fake gateway), session kept off backups (ADR 12), user data cleared on user change (ADR 11)
 - [ ] Crashlytics `ErrorReporter`, and a real auth gateway with an `Authenticator` that calls `SessionManager.expire()`
 - [ ] `NetworkMonitor` for an offline banner
 - [ ] More Konsist rules: `domain/` must not import `ui/` or `data/`, `data/` must not import `ui/`, naming and location
